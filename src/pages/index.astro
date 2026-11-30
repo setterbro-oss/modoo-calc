@@ -1,5 +1,13 @@
 ---
 import "../styles/global.css";
+import { calculateDiscount } from "../lib/discount.js";
+import { formatWon } from "../lib/format.js";
+
+// The default values and the worked example below are produced by the same
+// calculation code the tests cover, so page text and tested results cannot drift apart.
+const DEFAULT_PRICE = 50000;
+const DEFAULT_RATE = 20;
+const initial = calculateDiscount(DEFAULT_PRICE, DEFAULT_RATE);
 ---
 
 <html lang="ko">
@@ -25,33 +33,34 @@ import "../styles/global.css";
         <h2 id="calculator-title">할인 금액 계산</h2>
         <form id="discount-form">
           <label for="price">상품 가격 (원)</label>
-          <input id="price" name="price" type="number" min="0" max="1000000000000" step="1" value="50000" required />
+          <input id="price" name="price" type="number" min="0" max="1000000000000" step="1" value={DEFAULT_PRICE} required />
 
           <label for="rate">할인율 (%)</label>
-          <input id="rate" name="rate" type="number" min="0" max="100" step="0.1" value="20" required />
+          <input id="rate" name="rate" type="number" min="0" max="100" step="0.01" value={DEFAULT_RATE} required />
 
           <button type="submit">계산하기</button>
         </form>
 
         <div id="result" class="result" aria-live="polite">
-          <p>할인 금액 <strong id="discount-amount">10,000원</strong></p>
-          <p>최종 가격 <strong id="final-price">40,000원</strong></p>
+          <p>할인 금액 <strong id="discount-amount">{formatWon(initial.discountAmount)}</strong></p>
+          <p>최종 가격 <strong id="final-price">{formatWon(initial.finalPrice)}</strong></p>
         </div>
         <p id="error" class="error" role="alert" hidden></p>
       </section>
 
       <section class="explanation">
         <h2>계산 방법</h2>
-        <p>할인 금액은 상품 가격에 할인율을 곱해 계산합니다. 최종 가격은 상품 가격에서 할인 금액을 뺀 값이며, 원 단위로 반올림합니다.</p>
+        <p>할인 금액은 상품 가격에 할인율을 곱해 계산합니다. 최종 가격은 상품 가격에서 할인 금액을 뺀 값이며, 원 단위로 반올림합니다(0.5원은 올림). 할인 금액은 상품 가격에서 최종 가격을 뺀 값으로 표시되어, 두 금액을 더하면 항상 상품 가격과 같습니다.</p>
         <p class="formula">할인 금액 = 상품 가격 × 할인율 ÷ 100</p>
         <p class="formula">최종 가격 = 상품 가격 − 할인 금액</p>
+        <p>예) {formatWon(initial.originalPrice)}짜리 상품을 {initial.discountRate}% 할인하면 할인 금액은 {formatWon(initial.discountAmount)}, 최종 가격은 {formatWon(initial.finalPrice)}입니다.</p>
       </section>
 
       <section class="notice">
         <h2>계산 시 참고사항</h2>
         <ul>
-          <li>입력 가격은 0원 이상이어야 합니다.</li>
-          <li>할인율은 0%부터 100%까지 입력할 수 있습니다.</li>
+          <li>입력 가격은 0원 이상, 1조 원 이하여야 합니다. 소수점이 있으면 원 단위로 반올림합니다.</li>
+          <li>할인율은 0%부터 100%까지, 소수점 둘째 자리까지 입력할 수 있습니다.</li>
           <li>실제 결제 금액은 판매처의 추가 할인, 배송비, 세금 처리에 따라 달라질 수 있습니다.</li>
         </ul>
       </section>
@@ -62,34 +71,47 @@ import "../styles/global.css";
     </footer>
 
     <script>
+      import { calculateDiscount } from "../lib/discount.js";
+      import { formatWon } from "../lib/format.js";
+
       const form = document.querySelector("#discount-form");
       const priceInput = document.querySelector("#price");
       const rateInput = document.querySelector("#rate");
+      const resultBox = document.querySelector("#result");
       const discountOutput = document.querySelector("#discount-amount");
       const finalOutput = document.querySelector("#final-price");
       const errorOutput = document.querySelector("#error");
-      const formatWon = (value) => new Intl.NumberFormat("ko-KR", {
-        maximumFractionDigits: 0
-      }).format(value) + "원";
+
+      function showError(message) {
+        // Hide the previous result so a stale value is never shown next to an error.
+        resultBox.hidden = true;
+        errorOutput.textContent = message;
+        errorOutput.hidden = false;
+      }
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const price = Number(priceInput.value);
-        const rate = Number(rateInput.value);
+        const priceText = priceInput.value.trim();
+        const rateText = rateInput.value.trim();
 
-        if (priceInput.value.trim() === "" || rateInput.value.trim() === "" ||
-            !Number.isFinite(price) || !Number.isFinite(rate) ||
-            price < 0 || rate < 0 || rate > 100) {
-          errorOutput.textContent = "가격은 0 이상, 할인율은 0~100 사이로 입력해 주세요.";
-          errorOutput.hidden = false;
+        if (priceText === "" || rateText === "") {
+          showError("가격과 할인율을 모두 입력해 주세요.");
           return;
         }
 
-        const roundedPrice = Math.round(price);
-        const finalPrice = Math.round(roundedPrice * (1 - rate / 100));
-        discountOutput.textContent = formatWon(roundedPrice - finalPrice);
-        finalOutput.textContent = formatWon(finalPrice);
-        errorOutput.hidden = true;
+        try {
+          const result = calculateDiscount(Number(priceText), Number(rateText));
+          discountOutput.textContent = formatWon(result.discountAmount);
+          finalOutput.textContent = formatWon(result.finalPrice);
+          errorOutput.hidden = true;
+          resultBox.hidden = false;
+        } catch (error) {
+          if (error instanceof RangeError || error instanceof TypeError) {
+            showError(error.message);
+          } else {
+            throw error;
+          }
+        }
       });
     </script>
   </body>
