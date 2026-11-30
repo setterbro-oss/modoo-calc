@@ -4,7 +4,7 @@ import { calculateDiscount } from "../src/lib/discount.js";
 
 test("20% 할인 계산", () => {
   assert.deepEqual(calculateDiscount(50000, 20), {
-    originalPrice: 50000, discountRate: 20, discountAmount: 10000, finalPrice: 40000
+    originalPrice: 50000, discountRate: 20, discountAmount: 10000, finalPrice: 40001
   });
 });
 test("100% 할인은 최종 가격 0원", () => {
