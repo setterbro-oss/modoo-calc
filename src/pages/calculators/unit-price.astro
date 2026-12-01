@@ -1,0 +1,128 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { compareUnitPrices } from "../../lib/unitprice.js";
+import { formatNumber } from "../../lib/number.js";
+
+const demo = compareUnitPrices([
+  { name: "A", price: 1500, quantity: 500, unit: "g" },
+  { name: "B", price: 2700, quantity: 1, unit: "kg" }
+]);
+
+const sections = [
+  {
+    title: "단위당 가격을 비교해야 하는 이유",
+    paragraphs: [
+      "용량이 다른 제품은 가격만 봐서는 어느 쪽이 싼지 알 수 없습니다. 같은 기준 단위(100g, 100ml, 1개)로 환산한 가격을 비교하면 대용량이 정말 이득인지 바로 확인할 수 있습니다."
+    ],
+    formulas: ["단위당 가격 = 가격 ÷ 전체 수량 × 기준 단위 (100g, 100ml 또는 1개)"]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `A는 500g에 1,500원이라 100g당 ${formatNumber(demo.results[0].unitPrice, 2)}원이고, B는 1kg에 2,700원이라 100g당 ${formatNumber(demo.results[1].unitPrice, 2)}원입니다. B가 더 저렴하고, A는 B보다 약 ${formatNumber(demo.results[0].moreExpensivePercent, 1)}% 비쌉니다.`
+    ]
+  },
+  {
+    title: "비교할 수 있는 단위",
+    list: [
+      "무게: g, kg (1kg = 1,000g) → 100g당 가격",
+      "부피: ml, L (1L = 1,000ml) → 100ml당 가격",
+      "개수: 개 → 1개당 가격",
+      "무게와 부피, 개수는 서로 비교할 수 없습니다. 액체라도 무게(g)와 부피(ml)를 섞어 입력하면 오류가 납니다."
+    ]
+  }
+];
+
+const faq = [
+  { q: "단위당 가격이 싸면 무조건 이득인가요?", a: "아니요. 다 먹지 못하고 버리게 되는 양, 보관 기간, 배송비, 행사·적립금은 계산에 포함되지 않습니다. 실제로 쓸 양을 고려해 판단하세요." },
+  { q: "휴지처럼 '롤'이나 '장'으로 파는 제품도 비교할 수 있나요?", a: "수량 단위를 '개'로 놓고 롤 수나 장 수를 입력하면 1개당 가격을 비교할 수 있습니다. 단 롤마다 길이가 다르면 같은 기준이 아닐 수 있습니다." },
+  { q: "최대 몇 개까지 비교할 수 있나요?", a: "상품 2개부터 6개까지 비교할 수 있습니다." }
+];
+
+const notes = [
+  "가격과 수량은 0보다 큰 숫자로 입력합니다.",
+  "행사 가격, 배송비, 포인트 적립은 계산에 포함되지 않습니다."
+];
+---
+<CalculatorPage
+  slug="unit-price"
+  intro="용량이 다른 상품의 가격과 수량을 입력하면 같은 기준 단위로 환산해서 어느 쪽이 더 저렴한지 알려드립니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator">
+    <h2>단위당 가격 비교</h2>
+    <form id="unit-form" novalidate>
+      <div class="rows" id="unit-rows"></div>
+      <div class="actions">
+        <button type="button" class="secondary small" id="unit-add">상품 추가</button>
+        <button type="submit">비교하기</button>
+      </div>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { UNITS, compareUnitPrices } from "../../lib/unitprice.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { parseNumberInput } from "../../lib/parse.js";
+    import { wireForm } from "../../lib/ui.js";
+
+    const form = document.querySelector("#unit-form");
+    const rowsBox = document.querySelector("#unit-rows");
+    const MAX_ROWS = 6;
+
+    function addRow(defaultUnit = "g") {
+      if (rowsBox.children.length >= MAX_ROWS) return;
+      const index = rowsBox.children.length + 1;
+      const row = document.createElement("div");
+      row.className = "row-item";
+      row.innerHTML = `
+        <div class="row-grid">
+          <input type="text" class="item-name" placeholder="상품 ${index}" autocomplete="off" aria-label="상품 ${index} 이름" />
+          <input type="text" class="item-price" inputmode="decimal" placeholder="가격(원)" autocomplete="off" aria-label="상품 ${index} 가격" />
+          <input type="text" class="item-quantity" inputmode="decimal" placeholder="수량" autocomplete="off" aria-label="상품 ${index} 수량" />
+          <select class="item-unit" aria-label="상품 ${index} 단위"></select>
+        </div>
+        <div class="actions"><button type="button" class="secondary small item-remove">삭제</button></div>`;
+      const select = row.querySelector(".item-unit");
+      select.replaceChildren(
+        ...Object.keys(UNITS).map((unit) => {
+          const option = document.createElement("option");
+          option.value = unit;
+          option.textContent = unit;
+          return option;
+        })
+      );
+      select.value = defaultUnit;
+      row.querySelector(".item-remove").addEventListener("click", () => {
+        if (rowsBox.children.length > 2) row.remove();
+      });
+      rowsBox.append(row);
+    }
+
+    addRow();
+    addRow();
+    document.querySelector("#unit-add").addEventListener("click", () => {
+      const first = rowsBox.querySelector(".item-unit");
+      addRow(first ? first.value : "g");
+    });
+
+    wireForm(form, () => {
+      const items = [...rowsBox.children].map((row) => ({
+        name: row.querySelector(".item-name").value.trim(),
+        price: parseNumberInput(row.querySelector(".item-price").value),
+        quantity: parseNumberInput(row.querySelector(".item-quantity").value),
+        unit: row.querySelector(".item-unit").value
+      }));
+      const result = compareUnitPrices(items);
+      return result.results.map((item) => {
+        const name = item.name || `상품 ${item.index + 1}`;
+        const note = item.isCheapest ? " · 가장 저렴" : ` · 최저가보다 ${formatNumber(item.moreExpensivePercent, 1)}% 비쌈`;
+        return { label: `${name} (${result.baseLabel})`, value: `${formatNumber(item.unitPrice, 2)}원${note}` };
+      });
+    });
+  </script>
+</CalculatorPage>

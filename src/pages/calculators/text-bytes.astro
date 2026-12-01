@@ -1,0 +1,102 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { analyzeText } from "../../lib/text.js";
+import { formatNumber } from "../../lib/number.js";
+
+const sample = analyzeText("Hello 세계!");
+
+const sections = [
+  {
+    title: "글자 수와 바이트 수는 다릅니다",
+    paragraphs: [
+      "글자 수는 사람이 눈으로 보는 글자의 개수이고, 바이트 수는 컴퓨터가 글을 저장하거나 전송할 때 차지하는 크기입니다. 자기소개서나 SNS는 보통 글자 수로, 문자 메시지나 일부 입력 폼은 바이트로 제한합니다. 제한이 어느 쪽인지 먼저 확인하세요."
+    ]
+  },
+  {
+    title: "이 도구가 보여주는 값",
+    list: [
+      "글자 수(공백 포함·제외): 사용자가 인식하는 글자 단위로 셉니다. 이모지나 '한'처럼 자모가 분해된 글자도 1글자입니다.",
+      "줄 수: 엔터로 나뉜 줄의 개수입니다. 빈 줄도 한 줄로 셉니다.",
+      "UTF-8 바이트: 실제 UTF-8 인코딩 크기입니다. 한글은 3바이트, 영문·숫자·기본 기호는 1바이트, 대부분의 이모지는 4바이트입니다.",
+      "한글 2바이트 방식: 영문·숫자·기본 기호는 1바이트, 한글을 포함한 그 밖의 문자는 2바이트로 계산합니다. EUC-KR·CP949 계열 시스템의 방식에 가까운 근사값입니다."
+    ]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `'Hello 세계!'는 글자 수 ${sample.chars}자(공백 제외 ${sample.charsWithoutSpaces}자), UTF-8로 ${sample.utf8Bytes}바이트, 한글 2바이트 방식으로 ${sample.twoByteStyleBytes}바이트입니다.`
+    ]
+  },
+  {
+    title: "문자 메시지와 입력 폼에서 주의할 점",
+    paragraphs: [
+      "문자 메시지(SMS)는 서비스에 따라 90바이트 안팎으로 제한하고 한글을 2바이트로 세는 경우가 많아 한글 45자 정도가 한 건의 한계가 되기도 합니다. 제한은 서비스마다 다르니 사용하는 서비스의 안내를 따라야 합니다.",
+      "한글 2바이트 방식 값은 근사치입니다. 이모지나 특수문자는 해당 시스템에서 아예 저장되지 않을 수도 있어, 중요한 입력은 실제 서비스에서 한 번 더 확인하세요."
+    ]
+  }
+];
+
+const faq = [
+  { q: "입력한 글이 서버로 전송되나요?", a: "아니요. 계산은 방문자의 브라우저 안에서만 이루어지고 입력한 글은 저장되거나 전송되지 않습니다." },
+  { q: "줄바꿈은 몇 바이트인가요?", a: "UTF-8에서 줄바꿈(엔터) 한 번은 1바이트로 계산합니다. 윈도우 환경에서 저장한 파일처럼 줄바꿈이 두 글자로 처리되는 경우에는 바이트가 더 늘어날 수 있습니다." },
+  { q: "공백은 글자 수에 포함되나요?", a: "'글자 수(공백 포함)'에는 공백과 줄바꿈이 포함되고 '글자 수(공백 제외)'에는 포함되지 않습니다. 둘 다 표시되니 필요한 값을 쓰세요." }
+];
+
+const notes = [
+  "입력은 100만 자까지 지원합니다.",
+  "한글 2바이트 방식은 근사값이며 실제 인코더의 결과와 다를 수 있습니다."
+];
+---
+<CalculatorPage
+  slug="text-bytes"
+  intro="글을 붙여 넣거나 입력하면 글자 수와 바이트 수가 바로 계산됩니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator">
+    <h2>글자 수·바이트 계산</h2>
+    <label for="text-input">텍스트 입력</label>
+    <textarea id="text-input" placeholder="여기에 글을 입력하거나 붙여 넣으세요" spellcheck="false"></textarea>
+    <div class="actions"><button type="button" class="secondary small" id="text-clear">지우기</button></div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span>글자 수 (공백 포함)</span><strong id="s-chars">0</strong></div>
+      <div class="stat"><span>글자 수 (공백 제외)</span><strong id="s-nospace">0</strong></div>
+      <div class="stat"><span>줄 수</span><strong id="s-lines">0</strong></div>
+      <div class="stat"><span>UTF-8 바이트</span><strong id="s-utf8">0</strong></div>
+      <div class="stat"><span>한글 2바이트 방식</span><strong id="s-two">0</strong></div>
+    </div>
+    <p class="error" id="text-error" role="alert" hidden></p>
+  </section>
+
+  <script>
+    import { analyzeText } from "../../lib/text.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { clearError, showError, isInputError } from "../../lib/ui.js";
+
+    const input = document.querySelector("#text-input");
+    const error = document.querySelector("#text-error");
+    const ids = { chars: "#s-chars", charsWithoutSpaces: "#s-nospace", lines: "#s-lines", utf8Bytes: "#s-utf8", twoByteStyleBytes: "#s-two" };
+
+    function update() {
+      try {
+        const result = analyzeText(input.value);
+        for (const [key, selector] of Object.entries(ids)) {
+          document.querySelector(selector).textContent = formatNumber(result[key], 0);
+        }
+        clearError(error);
+      } catch (caught) {
+        if (!isInputError(caught)) throw caught;
+        showError(error, null, caught.message);
+      }
+    }
+
+    input.addEventListener("input", update);
+    document.querySelector("#text-clear").addEventListener("click", () => {
+      input.value = "";
+      update();
+      input.focus();
+    });
+    update();
+  </script>
+</CalculatorPage>

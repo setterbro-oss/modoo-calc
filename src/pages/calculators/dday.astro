@@ -1,0 +1,115 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { makeDate, describeDifference, ddayInfo } from "../../lib/dates.js";
+import { formatNumber } from "../../lib/number.js";
+
+const example = describeDifference(makeDate(2026, 1, 1), makeDate(2026, 12, 25));
+const exampleInclusive = describeDifference(makeDate(2026, 1, 1), makeDate(2026, 1, 10), { inclusive: true });
+const exampleDday = ddayInfo(makeDate(2026, 12, 25), makeDate(2026, 12, 15));
+
+const sections = [
+  {
+    title: "D-Day 읽는 방법",
+    paragraphs: [
+      "D-Day는 목표일 당일을 기준(D-Day)으로 삼습니다. 목표일 전에는 남은 날 수를 D-10처럼 표시하고, 목표일이 지나면 D+3처럼 지난 날 수를 표시합니다. 오늘과 목표일이 같으면 D-Day입니다."
+    ]
+  },
+  {
+    title: "두 날짜 사이의 기간",
+    paragraphs: [
+      `2026년 1월 1일부터 12월 25일까지는 ${formatNumber(example.totalDays)}일이며, ${example.weeks}주 ${example.restDays}일, 달력으로는 ${example.months}개월 ${example.days}일입니다.`,
+      "개월 수는 시작일의 날짜를 유지한 채 한 달씩 더해 가며 종료일을 넘지 않는 가장 큰 개월 수를 찾고, 남은 날을 일수로 계산합니다. 시작일이 31일이고 다음 달에 31일이 없으면 그 달의 마지막 날로 맞춥니다."
+    ]
+  },
+  {
+    title: "시작일을 포함할지 선택하세요",
+    paragraphs: [
+      `기본 계산은 종료일에서 시작일을 뺀 값입니다. '시작일 포함'을 선택하면 시작일과 종료일을 모두 하루로 세어 하루가 늘어납니다. 예를 들어 1월 1일부터 1월 10일까지는 포함하지 않으면 9일, 포함하면 ${exampleInclusive.totalDays}일입니다. 근무일수, 숙박 일수, 사용 기간처럼 첫날도 하루로 세는 경우에는 포함을 선택하세요.`
+    ]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `2026년 12월 15일 기준으로 12월 25일을 목표일로 하면 '${exampleDday.label}'로 표시됩니다.`
+    ]
+  }
+];
+
+const faq = [
+  { q: "종료일이 시작일보다 앞서도 계산되나요?", a: "네. 두 날짜의 순서를 자동으로 바꿔서 계산하고, 순서를 바꿨다는 안내를 함께 보여드립니다." },
+  { q: "공휴일이나 주말을 빼고 계산할 수 있나요?", a: "이 계산기는 달력상의 일수만 계산하며 주말과 공휴일을 제외하지 않습니다. 영업일 기준 계산은 별도로 확인해야 합니다." },
+  { q: "시간까지 계산되나요?", a: "날짜 단위로만 계산합니다. 시간대와 서머타임의 영향을 받지 않도록 날짜만 사용합니다." }
+];
+
+const notes = [
+  "1900년 1월 1일부터 2200년 12월 31일 사이의 날짜를 지원합니다.",
+  "'오늘'은 방문자 기기에 설정된 날짜를 기준으로 합니다."
+];
+---
+<CalculatorPage
+  slug="dday"
+  intro="목표일까지 남은 D-Day를 확인하거나, 두 날짜 사이의 일수와 개월 수 차이를 계산합니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator">
+    <h2>D-Day 계산</h2>
+    <form id="dday-form" novalidate>
+      <label for="target">목표일</label>
+      <input id="target" name="target" type="date" min="1900-01-01" max="2200-12-31" />
+      <p class="hint">오늘 날짜는 기기에 설정된 날짜를 사용합니다.</p>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="calculator">
+    <h2>날짜 차이 계산</h2>
+    <form id="diff-form" novalidate>
+      <div class="field-row">
+        <div><label for="start">시작일</label><input id="start" name="start" type="date" min="1900-01-01" max="2200-12-31" /></div>
+        <div><label for="end">종료일</label><input id="end" name="end" type="date" min="1900-01-01" max="2200-12-31" /></div>
+      </div>
+      <label class="check"><input type="checkbox" name="inclusive" /> 시작일 포함 (첫날도 하루로 계산)</label>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { parseISODate, ddayInfo, describeDifference, formatKoreanDate } from "../../lib/dates.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, textField, todayISO } from "../../lib/ui.js";
+
+    const today = todayISO();
+    document.querySelector("#start").value = today;
+    document.querySelector("#end").value = today;
+    document.querySelector("#target").value = today;
+
+    wireForm(document.querySelector("#dday-form"), (form) => {
+      const target = parseISODate(textField(form, "target"));
+      const info = ddayInfo(target, parseISODate(todayISO()));
+      const text = info.days > 0 ? `${formatNumber(info.days)}일 남음` : info.days === 0 ? "오늘입니다" : `${formatNumber(-info.days)}일 지남`;
+      return [
+        { label: "D-Day", value: info.label },
+        { label: "목표일", value: formatKoreanDate(target) },
+        { label: "상태", value: text }
+      ];
+    });
+
+    wireForm(document.querySelector("#diff-form"), (form) => {
+      const inclusive = new FormData(form).get("inclusive") !== null;
+      const result = describeDifference(parseISODate(textField(form, "start")), parseISODate(textField(form, "end")), { inclusive });
+      const rows = [
+        { label: "총 일수", value: `${formatNumber(result.totalDays)}일${inclusive ? " (시작일 포함)" : ""}` },
+        { label: "주 단위", value: `${formatNumber(result.weeks)}주 ${result.restDays}일` },
+        { label: "달력 기준", value: `${result.years}년 ${result.months}개월 ${result.days}일` }
+      ];
+      if (result.swapped) rows.push({ label: "안내", value: "종료일이 더 빨라 순서를 바꿔 계산했습니다" });
+      return rows;
+    });
+  </script>
+</CalculatorPage>

@@ -1,118 +1,46 @@
 ---
-import "../styles/global.css";
-import { calculateDiscount } from "../lib/discount.js";
-import { formatWon } from "../lib/format.js";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../data/site.js";
+import { CATEGORIES, calculators, calculatorPath } from "../data/calculators.js";
 
-// The default values and the worked example below are produced by the same
-// calculation code the tests cover, so page text and tested results cannot drift apart.
-const DEFAULT_PRICE = 50000;
-const DEFAULT_RATE = 20;
-const initial = calculateDiscount(DEFAULT_PRICE, DEFAULT_RATE);
+const groups = Object.entries(CATEGORIES)
+  .map(([key, label]) => ({ label, items: calculators.filter((item) => item.category === key) }))
+  .filter((group) => group.items.length > 0);
 ---
+<BaseLayout
+  title={`${SITE.name} — 생활 계산기 모음`}
+  description="할인, 퍼센트, 만 나이, D-Day, 평수, 글자 수, 더치페이, 학점, BMI 등 생활에 필요한 계산을 계산식과 함께 제공하는 무료 계산기 모음입니다."
+  path="/"
+>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">무료 계산 도구</p>
+      <h1>{SITE.name}</h1>
+      <p>{SITE.tagline}. 일상에서 자주 하는 계산을 계산식과 예시, 주의할 점과 함께 정리했습니다.</p>
+    </section>
 
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="가격과 할인율을 입력해 할인 금액과 최종 가격을 계산하세요." />
-    <title>할인 가격 계산기 | 모두의 계산기</title>
-  </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="모두의 계산기 홈">모두의 계산기</a>
-      <span class="tag">베타</span>
-    </header>
-    <main>
-      <section class="intro">
-        <p class="eyebrow">무료 계산 도구</p>
-        <h1>할인 가격 계산기</h1>
-        <p>상품 가격과 할인율을 입력하면 할인 금액과 결제할 금액을 계산합니다.</p>
-      </section>
-
-      <section class="calculator" aria-labelledby="calculator-title">
-        <h2 id="calculator-title">할인 금액 계산</h2>
-        <form id="discount-form">
-          <label for="price">상품 가격 (원)</label>
-          <input id="price" name="price" type="number" min="0" max="1000000000000" step="1" value={DEFAULT_PRICE} required />
-
-          <label for="rate">할인율 (%)</label>
-          <input id="rate" name="rate" type="number" min="0" max="100" step="0.01" value={DEFAULT_RATE} required />
-
-          <button type="submit">계산하기</button>
-        </form>
-
-        <div id="result" class="result" aria-live="polite">
-          <p>할인 금액 <strong id="discount-amount">{formatWon(initial.discountAmount)}</strong></p>
-          <p>최종 가격 <strong id="final-price">{formatWon(initial.finalPrice)}</strong></p>
+    {groups.map((group) => (
+      <section>
+        <h2 class="category-title">{group.label}</h2>
+        <div class="card-grid">
+          {group.items.map((item) => (
+            <div class="card">
+              <a href={calculatorPath(item.slug)}>{item.title}</a>
+              <p>{item.short}</p>
+            </div>
+          ))}
         </div>
-        <p id="error" class="error" role="alert" hidden></p>
       </section>
+    ))}
 
-      <section class="explanation">
-        <h2>계산 방법</h2>
-        <p>할인 금액은 상품 가격에 할인율을 곱해 계산합니다. 최종 가격은 상품 가격에서 할인 금액을 뺀 값이며, 원 단위로 반올림합니다(0.5원은 올림). 할인 금액은 상품 가격에서 최종 가격을 뺀 값으로 표시되어, 두 금액을 더하면 항상 상품 가격과 같습니다.</p>
-        <p class="formula">할인 금액 = 상품 가격 × 할인율 ÷ 100</p>
-        <p class="formula">최종 가격 = 상품 가격 − 할인 금액</p>
-        <p>예) {formatWon(initial.originalPrice)}짜리 상품을 {initial.discountRate}% 할인하면 할인 금액은 {formatWon(initial.discountAmount)}, 최종 가격은 {formatWon(initial.finalPrice)}입니다.</p>
-      </section>
-
-      <section class="notice">
-        <h2>계산 시 참고사항</h2>
-        <ul>
-          <li>입력 가격은 0원 이상, 1조 원 이하여야 합니다. 소수점이 있으면 원 단위로 반올림합니다.</li>
-          <li>할인율은 0%부터 100%까지, 소수점 둘째 자리까지 입력할 수 있습니다.</li>
-          <li>실제 결제 금액은 판매처의 추가 할인, 배송비, 세금 처리에 따라 달라질 수 있습니다.</li>
-        </ul>
-      </section>
-    </main>
-    <footer>
-      <p>모두의 계산기 · 계산 결과는 입력값을 기준으로 제공됩니다.</p>
-      <p><a href="/privacy/">개인정보처리방침</a> · <a href="/about/">사이트 안내</a></p>
-    </footer>
-
-    <script>
-      import { calculateDiscount } from "../lib/discount.js";
-      import { formatWon } from "../lib/format.js";
-
-      const form = document.querySelector("#discount-form");
-      const priceInput = document.querySelector("#price");
-      const rateInput = document.querySelector("#rate");
-      const resultBox = document.querySelector("#result");
-      const discountOutput = document.querySelector("#discount-amount");
-      const finalOutput = document.querySelector("#final-price");
-      const errorOutput = document.querySelector("#error");
-
-      function showError(message) {
-        // Hide the previous result so a stale value is never shown next to an error.
-        resultBox.hidden = true;
-        errorOutput.textContent = message;
-        errorOutput.hidden = false;
-      }
-
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const priceText = priceInput.value.trim();
-        const rateText = rateInput.value.trim();
-
-        if (priceText === "" || rateText === "") {
-          showError("가격과 할인율을 모두 입력해 주세요.");
-          return;
-        }
-
-        try {
-          const result = calculateDiscount(Number(priceText), Number(rateText));
-          discountOutput.textContent = formatWon(result.discountAmount);
-          finalOutput.textContent = formatWon(result.finalPrice);
-          errorOutput.hidden = true;
-          resultBox.hidden = false;
-        } catch (error) {
-          if (error instanceof RangeError || error instanceof TypeError) {
-            showError(error.message);
-          } else {
-            throw error;
-          }
-        }
-      });
-    </script>
-  </body>
-</html>
+    <section class="explanation">
+      <h2>이 사이트의 계산 원칙</h2>
+      <ul>
+        <li>모든 계산은 방문자의 브라우저 안에서 이루어지며, 입력한 값은 저장하거나 서버로 보내지 않습니다.</li>
+        <li>각 계산기마다 계산식과 반올림 기준, 적용 범위와 한계를 함께 적어 두었습니다.</li>
+        <li>계산 함수는 직접 계산한 기준값과 경계값(0, 최대·최소, 반올림 경계)으로 자동 테스트한 뒤에만 공개합니다.</li>
+        <li>세금·급여처럼 법령과 기준일에 따라 달라지는 계산은 공식 자료를 확인할 수 있을 때만 추가합니다.</li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>

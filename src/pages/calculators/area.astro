@@ -1,0 +1,103 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { sqmToPyeong, pyeongToSqm } from "../../lib/area.js";
+import { roundHalfUp, formatNumber } from "../../lib/number.js";
+
+const sqmSizes = [33, 49, 59, 74, 84, 101, 114, 135];
+const pyeongSizes = [10, 15, 20, 25, 30, 34, 40, 50];
+const table = {
+  head: ["제곱미터(㎡)", "평"],
+  rows: sqmSizes.map((sqm) => [`${sqm}㎡`, `${formatNumber(sqmToPyeong(sqm), 2, 2)}평`])
+};
+const tableReverse = {
+  head: ["평", "제곱미터(㎡)"],
+  rows: pyeongSizes.map((p) => [`${p}평`, `${formatNumber(pyeongToSqm(p), 2, 2)}㎡`])
+};
+const one = roundHalfUp(pyeongToSqm(1), 4);
+
+const sections = [
+  {
+    title: "환산 기준",
+    paragraphs: [
+      `1평은 400/121제곱미터이며 약 ${formatNumber(one, 4)}㎡입니다. 반대로 1㎡는 0.3025평입니다. 이 계산기는 이 비율을 그대로 사용하고 결과를 소수점 둘째 자리에서 반올림해 보여줍니다.`
+    ],
+    formulas: ["평 = ㎡ × 0.3025 (정확히는 ㎡ × 121 ÷ 400)", "㎡ = 평 × 3.3058 (정확히는 평 × 400 ÷ 121)"]
+  },
+  {
+    title: "자주 쓰는 면적 환산표 (㎡ → 평)",
+    paragraphs: ["아파트 광고에서 자주 보이는 면적을 평으로 환산한 값입니다."],
+    table
+  },
+  {
+    title: "평에서 ㎡로 환산한 값",
+    paragraphs: [],
+    table: tableReverse
+  },
+  {
+    title: "전용면적과 공급면적은 다릅니다",
+    paragraphs: [
+      "전용면적은 방, 거실, 주방, 욕실처럼 세대 안에서 실제로 쓰는 면적입니다. 공급면적은 전용면적에 계단·복도·현관 같은 주거공용면적을 더한 값입니다. 여기에 주차장 같은 기타공용면적까지 더하면 계약면적이 됩니다.",
+      "분양 광고의 ○○평형이 어떤 면적을 기준으로 한 값인지는 단지마다 다릅니다. 공급면적을 기준으로 부르는 경우가 많아서, 전용면적을 단순 환산한 평수와 다를 수 있습니다. 계약서나 등기부에 적힌 ㎡ 면적을 기준으로 확인하세요."
+    ]
+  },
+  {
+    title: "평은 법정 단위가 아닙니다",
+    paragraphs: ["법정 계량 단위는 제곱미터(㎡)이고 평은 관습적으로 쓰이는 단위입니다. 그래서 공문서와 계약서에는 ㎡가 적혀 있고, 평은 이해를 돕는 참고 값으로 쓰는 것이 좋습니다."]
+  }
+];
+
+const faq = [
+  { q: "84㎡는 몇 평인가요?", a: `84㎡를 평으로 환산하면 ${formatNumber(sqmToPyeong(84), 2, 2)}평입니다. 단, 분양 광고에서 말하는 '34평형'은 공급면적 기준이어서 이 값과 다릅니다.` },
+  { q: "결과가 광고의 평수와 다른 이유는 무엇인가요?", a: "광고의 평수는 공급면적이나 계약면적을 기준으로 하는 경우가 많고, 이 계산기는 입력한 ㎡ 값을 그대로 환산합니다. 어느 면적을 입력했는지 확인해 주세요." },
+  { q: "소수점 아래는 어떻게 처리하나요?", a: "소수점 셋째 자리에서 반올림하여 둘째 자리까지 보여줍니다. 내부 계산은 반올림하지 않은 값을 사용합니다." }
+];
+
+const notes = [
+  "면적은 0 이상 10억 이하로 입력합니다.",
+  "환산 값은 참고용이며 거래 시에는 등기부등본·건축물대장의 ㎡ 면적을 기준으로 확인하세요."
+];
+---
+<CalculatorPage
+  slug="area"
+  intro="평을 제곱미터로, 제곱미터를 평으로 바로 바꿔 보세요. 자주 쓰는 면적 환산표도 함께 제공합니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator">
+    <h2>㎡ → 평</h2>
+    <form id="sqm-form" novalidate>
+      <label for="sqm">제곱미터(㎡)</label>
+      <input id="sqm" name="sqm" type="text" inputmode="decimal" autocomplete="off" value="84" />
+      <button type="submit">평으로 바꾸기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="calculator">
+    <h2>평 → ㎡</h2>
+    <form id="pyeong-form" novalidate>
+      <label for="pyeong">평</label>
+      <input id="pyeong" name="pyeong" type="text" inputmode="decimal" autocomplete="off" value="25" />
+      <button type="submit">㎡로 바꾸기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { sqmToPyeong, pyeongToSqm } from "../../lib/area.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, numberField } from "../../lib/ui.js";
+
+    wireForm(document.querySelector("#sqm-form"), (form) => {
+      const sqm = numberField(form, "sqm");
+      return [{ label: `${formatNumber(sqm, 2)}㎡ =`, value: `${formatNumber(sqmToPyeong(sqm), 2, 2)}평` }];
+    });
+    wireForm(document.querySelector("#pyeong-form"), (form) => {
+      const pyeong = numberField(form, "pyeong");
+      return [{ label: `${formatNumber(pyeong, 2)}평 =`, value: `${formatNumber(pyeongToSqm(pyeong), 2, 2)}㎡` }];
+    });
+  </script>
+</CalculatorPage>

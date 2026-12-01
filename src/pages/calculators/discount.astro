@@ -1,0 +1,88 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { calculateDiscount } from "../../lib/discount.js";
+import { formatWon } from "../../lib/format.js";
+
+// Example numbers come from the same code the tests cover.
+const DEFAULT_PRICE = 50000;
+const DEFAULT_RATE = 20;
+const initial = calculateDiscount(DEFAULT_PRICE, DEFAULT_RATE);
+const stacked = calculateDiscount(calculateDiscount(100000, 20).finalPrice, 10);
+
+const sections = [
+  {
+    title: "계산 방법",
+    paragraphs: [
+      "할인 금액은 상품 가격에 할인율을 곱한 값입니다. 최종 가격은 상품 가격에서 할인 금액을 뺀 값이며 원 단위로 반올림합니다(0.5원은 올림). 할인 금액은 상품 가격에서 최종 가격을 뺀 값으로 표시하므로 두 금액을 더하면 항상 상품 가격과 같습니다."
+    ],
+    formulas: ["할인 금액 = 상품 가격 × 할인율 ÷ 100", "최종 가격 = 상품 가격 − 할인 금액"]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `${formatWon(initial.originalPrice)}짜리 상품을 ${initial.discountRate}% 할인하면 할인 금액은 ${formatWon(initial.discountAmount)}, 최종 가격은 ${formatWon(initial.finalPrice)}입니다.`
+    ]
+  },
+  {
+    title: "연속 할인은 할인율을 더하면 안 됩니다",
+    paragraphs: [
+      `쿠폰과 카드 할인이 연달아 적용될 때 할인율을 단순히 더하면 틀립니다. 100,000원에 20% 할인을 적용하면 80,000원이 되고, 여기에 10%를 더 할인하면 ${formatWon(stacked.finalPrice)}이 됩니다. 총 할인율은 30%가 아니라 28%입니다. 이 계산기에서 먼저 한 번 계산하고, 나온 최종 가격을 다시 상품 가격으로 입력해 반복하면 됩니다.`
+    ]
+  },
+  {
+    title: "할인율을 거꾸로 구하려면",
+    paragraphs: [
+      "원래 가격과 할인된 가격을 알고 있다면 (원래 가격 − 할인 가격) ÷ 원래 가격 × 100으로 할인율을 구할 수 있습니다. 50,000원짜리가 35,000원이 되었다면 할인율은 30%입니다. 퍼센트 계산기의 증감률 계산으로도 같은 값을 확인할 수 있습니다."
+    ]
+  }
+];
+
+const faq = [
+  { q: "할인율에 소수점을 입력해도 되나요?", a: "소수점 둘째 자리까지(예: 12.5%, 33.33%) 입력할 수 있습니다. 그보다 자세한 값은 오류로 안내합니다." },
+  { q: "실제 결제 금액과 1원 차이가 날 수 있나요?", a: "판매처마다 원 단위 미만을 버림·올림·반올림 중 다르게 처리하기 때문에 실제 결제 금액과 1원 정도 차이가 날 수 있습니다. 이 계산기는 반올림(0.5원은 올림) 기준입니다." },
+  { q: "부가세나 배송비도 계산되나요?", a: "아니요. 입력한 가격에 할인율만 적용합니다. 배송비, 포인트 적립, 카드사 청구 할인 등은 포함되지 않습니다." }
+];
+
+const notes = [
+  "상품 가격은 0원 이상 1조 원 이하로 입력합니다. 쉼표(1,000,000)를 넣어도 됩니다.",
+  "할인율은 0%부터 100%까지 입력할 수 있습니다.",
+  "실제 결제 금액은 판매처의 추가 할인, 배송비, 세금 처리에 따라 달라질 수 있습니다."
+];
+---
+<CalculatorPage
+  slug="discount"
+  intro="상품 가격과 할인율(%)을 입력하면 할인 금액과 최종 가격을 바로 확인할 수 있습니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator" aria-labelledby="calc-title">
+    <h2 id="calc-title">할인 금액 계산</h2>
+    <form id="discount-form" novalidate>
+      <label for="price">상품 가격 (원)</label>
+      <input id="price" name="price" type="text" inputmode="decimal" autocomplete="off" value={DEFAULT_PRICE} />
+      <label for="rate">할인율 (%)</label>
+      <input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" value={DEFAULT_RATE} />
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite">
+        <p>할인 금액 <strong>{formatWon(initial.discountAmount)}</strong></p>
+        <p>최종 가격 <strong>{formatWon(initial.finalPrice)}</strong></p>
+      </div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { calculateDiscount } from "../../lib/discount.js";
+    import { formatWon } from "../../lib/format.js";
+    import { wireForm, numberField } from "../../lib/ui.js";
+
+    wireForm(document.querySelector("#discount-form"), (form) => {
+      const result = calculateDiscount(numberField(form, "price"), numberField(form, "rate"));
+      return [
+        { label: "할인 금액", value: formatWon(result.discountAmount) },
+        { label: "최종 가격", value: formatWon(result.finalPrice) }
+      ];
+    });
+  </script>
+</CalculatorPage>

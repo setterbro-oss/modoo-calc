@@ -1,0 +1,43 @@
+---
+import "../styles/global.css";
+import { SITE, STATIC_PAGES } from "../data/site.js";
+
+const { title, description, path = "/", noindex = false } = Astro.props;
+const fullTitle = path === "/" ? title : `${title} | ${SITE.name}`;
+const canonical = Astro.site ? new URL(path, Astro.site).href : null;
+---
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label={`${SITE.name} 홈`}>{SITE.name}</a>
+      <span class="tag">베타</span>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="/">계산기 목록</a>
+        <a href="/about/">사이트 안내</a>
+      </nav>
+    </header>
+    <slot />
+    <footer>
+      <nav class="footer-links" aria-label="사이트 정보">
+        {STATIC_PAGES.map((page) => <a href={page.path}>{page.title}</a>)}
+      </nav>
+      <p>계산 결과는 입력값을 기준으로 한 참고용 정보이며 법률·세무·의료 자문을 대신하지 않습니다.</p>
+      <p>© {SITE.year} {SITE.name}</p>
+    </footer>
+  </body>
+</html>

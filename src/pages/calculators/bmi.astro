@@ -1,0 +1,85 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { BMI_CATEGORIES, calculateBmi } from "../../lib/bmi.js";
+import { formatNumber } from "../../lib/number.js";
+
+const demo = calculateBmi(170, 65);
+
+const sections = [
+  {
+    title: "BMI 계산 방법",
+    paragraphs: [
+      "BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 이 계산기는 결과를 소수점 첫째 자리에서 반올림하고, 화면에 보이는 값으로 분류를 정합니다."
+    ],
+    formulas: ["BMI = 몸무게(kg) ÷ 키(m)²"]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `키 170cm, 몸무게 65kg이면 BMI는 ${formatNumber(demo.bmi, 1, 1)}로 '${demo.label}'에 해당합니다. 이 키에서 BMI 정상 범위(18.5 이상 23 미만)에 해당하는 몸무게는 약 ${formatNumber(demo.normalMinKg, 1, 1)}kg부터 ${formatNumber(demo.normalMaxKg, 1, 1)}kg까지입니다.`
+    ]
+  },
+  {
+    title: "대한비만학회 기준 분류표",
+    paragraphs: ["이 계산기는 성인 기준으로 대한비만학회의 분류를 사용합니다."],
+    table: {
+      head: ["분류", "BMI(kg/m²)"],
+      rows: BMI_CATEGORIES.map((item) => [item.label, item.range])
+    }
+  },
+  {
+    title: "BMI의 한계",
+    paragraphs: [
+      "BMI는 키와 몸무게만으로 계산하기 때문에 근육량과 지방량의 차이, 체지방이 몸의 어느 부위에 있는지를 구분하지 못합니다. 근육량이 많은 사람은 BMI가 높아도 체지방이 많지 않을 수 있고, 반대로 BMI가 정상이어도 복부 지방이 많을 수 있습니다.",
+      "성장기 어린이·청소년, 임신부, 고령자에게는 성인 기준을 그대로 적용하기 어렵습니다. 소아·청소년은 나이와 성별에 따른 성장도표의 백분위를 사용합니다.",
+      "비만 기준에 대해서는 연구마다 의견이 다릅니다. 세계보건기구(WHO)의 서구인 기준은 25 이상을 과체중, 30 이상을 비만으로 구분해서 우리나라 기준(23 이상 비만 전 단계, 25 이상 비만)보다 높습니다. 건강 상태의 판단과 체중 관리 목표는 반드시 의료진과 상의하세요."
+    ]
+  }
+];
+
+const faq = [
+  { q: "BMI가 정상이면 건강하다는 뜻인가요?", a: "아니요. BMI는 체중과 키의 관계만 보여주는 간단한 지표입니다. 혈압, 혈당, 콜레스테롤, 생활 습관 같은 다른 요소는 반영하지 않습니다." },
+  { q: "18세 미만도 계산할 수 있나요?", a: "계산은 되지만 분류는 성인 기준입니다. 성장기에는 연령별 성장도표를 사용해야 하므로 소아청소년과 의료진에게 문의하세요." },
+  { q: "정상 체중 범위는 어떻게 계산하나요?", a: "입력한 키에서 BMI가 18.5가 되는 몸무게부터 22.9가 되는 몸무게까지를 정상 범위로 보여줍니다. 소수점 둘째 자리에서 반올림합니다." }
+];
+
+const notes = [
+  "키는 100~250cm, 몸무게는 20~300kg 범위에서 계산합니다.",
+  "이 계산기의 결과는 진단이나 치료를 대신하지 않습니다. 건강에 대한 걱정이 있으면 의료진과 상담하세요."
+];
+---
+<CalculatorPage
+  slug="bmi"
+  intro="키와 몸무게를 입력하면 BMI와 대한비만학회 기준 분류를 알려드립니다."
+  sections={sections}
+  faq={faq}
+  notes={notes}
+>
+  <section class="calculator">
+    <h2>BMI 계산</h2>
+    <form id="bmi-form" novalidate>
+      <div class="field-row">
+        <div><label for="height">키 (cm)</label><input id="height" name="height" type="text" inputmode="decimal" autocomplete="off" value="170" /></div>
+        <div><label for="weight">몸무게 (kg)</label><input id="weight" name="weight" type="text" inputmode="decimal" autocomplete="off" value="65" /></div>
+      </div>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { calculateBmi } from "../../lib/bmi.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, numberField } from "../../lib/ui.js";
+
+    wireForm(document.querySelector("#bmi-form"), (form) => {
+      const result = calculateBmi(numberField(form, "height"), numberField(form, "weight"));
+      return [
+        { label: "BMI", value: formatNumber(result.bmi, 1, 1) },
+        { label: "분류", value: result.label },
+        { label: "이 키의 정상 체중 범위", value: `${formatNumber(result.normalMinKg, 1, 1)}kg ~ ${formatNumber(result.normalMaxKg, 1, 1)}kg` }
+      ];
+    });
+  </script>
+</CalculatorPage>

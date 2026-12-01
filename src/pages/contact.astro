@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../data/site.js";
+---
+<BaseLayout title="문의" description={`${SITE.name}에 대한 문의와 계산 오류 제보 방법을 안내합니다.`} path="/contact/">
+  <main>
+    <section class="intro">
+      <h1>문의</h1>
+      <p>사이트에 대한 의견이나 계산 오류 제보를 환영합니다.</p>
+    </section>
+
+    <section class="explanation">
+      <h2>연락 방법</h2>
+      {SITE.contactEmail
+        ? <p>이메일: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+        : <p>문의 창구를 준비하고 있습니다. 준비되는 대로 이 페이지에 안내하겠습니다.</p>}
+    </section>
+
+    <section class="explanation">
+      <h2>오류를 제보할 때 알려 주세요</h2>
+      <ul>
+        <li>사용한 계산기 이름</li>
+        <li>입력한 값과 기대한 결과, 실제로 나온 결과</li>
+        <li>사용한 기기와 브라우저 (예: 아이폰 사파리, 윈도우 크롬)</li>
+      </ul>
+      <p>개인정보나 민감한 금액은 적지 않으셔도 됩니다. 비슷한 숫자로 재현되는 값을 알려 주시면 충분합니다.</p>
+    </section>
+
+    <p class="page-meta">최종 업데이트 {SITE.updated}</p>
+  </main>
+</BaseLayout>
