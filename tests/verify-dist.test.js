@@ -98,6 +98,25 @@ test("계산기 스크립트가 없으면 실패", () => {
   assert.match(result.stderr, /no module script/);
 });
 
+test("구조화 데이터(JSON-LD)가 깨져 있으면 실패", () => {
+  const dir = buildMock({
+    mutate: (files) => files.set(join("/about/", "index.html"), page("/about/", { extra: '<script type="application/ld+json">{ not json </script>' }))
+  });
+  const result = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /not valid JSON/);
+});
+
+test("정상적인 구조화 데이터(JSON-LD)는 통과", () => {
+  const dir = buildMock({
+    mutate: (files) => files.set(join("/about/", "index.html"), page("/about/", { extra: '<script type="application/ld+json">{"@context":"https://schema.org"}</script>' }))
+  });
+  const result = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test("SITE_URL이 있는데 canonical이 없으면 실패", () => {
   const dir = buildMock({ siteUrl: "" });
   const result = run(dir, "https://example.com");

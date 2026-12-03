@@ -48,3 +48,17 @@ function getFormatter(minDigits, maxDigits) {
 export function formatNumber(value, maxDigits = 4, minDigits = 0) {
   return getFormatter(minDigits, maxDigits).format(roundHalfUp(value, maxDigits));
 }
+
+/**
+ * Human friendly number text: thousands separators and up to `maxDigits` decimals, but very small
+ * values (|x| < 0.0001) switch to scientific notation so they never show up as "0".
+ */
+export function formatSmart(value, maxDigits = 6) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new TypeError("숫자가 아닌 값은 표시할 수 없습니다.");
+  }
+  if (value !== 0 && Math.abs(value) < 0.0001) {
+    return Number(value.toPrecision(6)).toExponential().replace("e", " × 10^").replace("+", "");
+  }
+  return formatNumber(value, maxDigits);
+}

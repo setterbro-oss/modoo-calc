@@ -1,0 +1,131 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { sumDurations, workedMinutes, formatDuration, decimalHours } from "../../lib/time.js";
+import { formatNumber } from "../../lib/number.js";
+
+const intro = "여러 개의 시간을 더하는 시간 합산과, 출근·퇴근 시각으로 실제 근무시간을 구하는 계산을 한 곳에서 할 수 있습니다. 자정을 넘기는 야간 근무와 휴게시간도 반영합니다.";
+
+const sample = sumDurations("1:30\n2:45\n0:50");
+const day = workedMinutes("09:00", "18:00", 60);
+const night = workedMinutes("22:00", "06:00", 30);
+const decimalExample = decimalHours(440); // 7 hours 20 minutes
+
+const howTo = [
+  "시간 합산: 더할 시간을 한 줄에 하나씩 1:30처럼 시:분 형식으로 입력하고 합산하기를 누릅니다.",
+  "근무시간: 출근과 퇴근 시각을 고르고 휴게시간(분)을 입력한 뒤 계산하기를 누릅니다.",
+  "퇴근 시각이 출근 시각보다 이르면 다음 날 퇴근한 것으로 보고 자정을 넘긴 시간을 계산합니다.",
+  "결과는 '시간 분' 형식과 소수점 시간, 총 분으로 함께 나옵니다. 시급 계산에는 총 분을 쓰는 것이 정확합니다."
+];
+
+const sections = [
+  {
+    title: "계산 방법",
+    paragraphs: [
+      "모든 시간을 분으로 바꿔 더한 뒤 다시 시간과 분으로 나눕니다. 분이 60이 되면 1시간으로 올라가기 때문에 60진법으로 계산해야 합니다. 1:45와 2:30을 더할 때 단순히 1.45 + 2.30으로 계산하면 틀립니다.",
+      `예를 들어 1:30, 2:45, 0:50을 더하면 90분 + 165분 + 50분 = ${formatNumber(sample.minutes, 0)}분이고, 이는 ${formatDuration(sample.minutes)}입니다.`
+    ],
+    formulas: ["합계(분) = Σ(시간 × 60 + 분)", "근무시간(분) = 퇴근 − 출근 − 휴게시간 (퇴근이 더 이르면 24시간을 더함)"]
+  },
+  {
+    title: "근무시간 계산 예시",
+    list: [
+      `09:00 출근, 18:00 퇴근, 휴게 60분이면 총 체류 ${formatDuration(day.spanMinutes)}에서 휴게를 빼 ${formatDuration(day.workedMinutes)}입니다.`,
+      `22:00 출근, 다음 날 06:00 퇴근, 휴게 30분이면 체류 ${formatDuration(night.spanMinutes)}에서 휴게를 빼 ${formatDuration(night.workedMinutes)}입니다.`
+    ]
+  },
+  {
+    title: "시:분과 소수 시간을 헷갈리지 마세요",
+    paragraphs: [
+      `7시간 30분은 7.5시간이지만 7시간 20분은 7.2시간이 아니라 약 ${formatNumber(decimalExample, 2)}시간입니다. 20분은 1시간의 3분의 1이기 때문입니다.`,
+      "시급이나 일당을 계산할 때 소수 시간을 쓰면 반올림 오차가 생길 수 있습니다. 가능하면 총 분을 기준으로 '분 ÷ 60 × 시급'으로 계산하세요."
+    ]
+  },
+  {
+    title: "이럴 때 활용하세요",
+    list: [
+      "하루 근무시간을 일주일치 합산해 주간 근무시간을 확인할 때",
+      "영상, 강의, 운동처럼 여러 구간의 길이를 더해 전체 시간을 알고 싶을 때",
+      "야간 근무나 교대 근무에서 자정을 넘기는 시간을 계산할 때",
+      "프로젝트 작업 시간 기록을 합산해 청구할 시간을 정리할 때"
+    ]
+  },
+  {
+    title: "근무시간을 기록할 때 알아 두면 좋은 점",
+    list: [
+      "출퇴근 기록과 휴게시간을 같은 기준으로 적어야 합산한 결과가 정확합니다. 휴게시간을 어떤 날은 포함하고 어떤 날은 빼면 총합이 맞지 않습니다.",
+      "하루 근무시간을 합산할 때는 1:30처럼 시:분 형식으로 모두 적은 뒤 한 번에 합산하세요. 소수 시간으로 바꿔 더하면 반올림 오차가 쌓입니다.",
+      "일주일이나 한 달 단위로 합계를 낼 때는 시간 합산 칸에 하루치 근무시간을 한 줄씩 적으면 됩니다.",
+      "급여나 청구 금액은 근로계약과 회사 규정에 따라 계산 방식이 다르므로 이 계산기의 시간은 참고용 기록으로 활용하세요."
+    ]
+  }
+];
+
+const faq = [
+  { q: "24시간을 넘는 합계도 계산되나요?", a: "네. 시간 합산은 시간 칸에 몇 시간이든 입력할 수 있으며(최대 99,999시간) 합계도 제한 없이 시간과 분으로 보여줍니다." },
+  { q: "휴게시간이 근무시간보다 길면 어떻게 되나요?", a: "계산할 수 없다는 안내가 나옵니다. 입력한 휴게시간이 출근부터 퇴근까지의 시간보다 짧아야 합니다." },
+  { q: "출근과 퇴근 시각이 같으면요?", a: "0분으로 계산합니다. 24시간 근무처럼 같은 시각에 퇴근하는 경우에는 이 계산기로 구할 수 없습니다." },
+  { q: "법정 근로시간이나 수당도 계산해 주나요?", a: "아니요. 이 계산기는 시간 계산만 합니다. 연장·야간 근로 수당 같은 계산은 근로계약과 법령에 따라 달라지므로 포함하지 않았습니다." },
+  { q: "시간을 분으로 바꾸려면 어떻게 하나요?", a: "시간에 60을 곱하고 분을 더하면 됩니다. 2시간 15분은 2 × 60 + 15 = 135분입니다. 이 계산기의 결과에서도 총 분을 함께 보여줍니다." }
+];
+
+const notes = [
+  "시간은 1:30 또는 12:05 형식으로 입력합니다. 분은 두 자리(00~59)여야 합니다.",
+  "출퇴근 시각은 24시간제로 계산하며 한 번에 하루(24시간 미만)까지 계산합니다."
+];
+---
+<CalculatorPage slug="time" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+  <section class="calculator">
+    <h2>시간 합산</h2>
+    <form id="sum-form" novalidate>
+      <label for="durations">더할 시간 (한 줄에 하나, 시:분)</label>
+      <textarea id="durations" name="durations" spellcheck="false" placeholder="1:30&#10;2:45&#10;0:50">1:30
+2:45
+0:50</textarea>
+      <button type="submit">합산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="calculator">
+    <h2>근무시간 계산</h2>
+    <form id="work-form" novalidate>
+      <div class="field-row">
+        <div><label for="start">출근 시각</label><input id="start" name="start" type="time" value="09:00" /></div>
+        <div><label for="end">퇴근 시각</label><input id="end" name="end" type="time" value="18:00" /></div>
+      </div>
+      <label for="break">휴게시간 (분)</label>
+      <input id="break" name="break" type="text" inputmode="numeric" autocomplete="off" value="60" />
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { sumDurations, workedMinutes, formatDuration, decimalHours } from "../../lib/time.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, numberField, textField } from "../../lib/ui.js";
+
+    wireForm(document.querySelector("#sum-form"), (form) => {
+      const { minutes, count } = sumDurations(textField(form, "durations"));
+      return [
+        { label: `합계 (${count}개)`, value: formatDuration(minutes) },
+        { label: "소수 시간", value: `${formatNumber(decimalHours(minutes), 2)}시간` },
+        { label: "총 분", value: `${formatNumber(minutes, 0)}분` }
+      ];
+    });
+
+    wireForm(document.querySelector("#work-form"), (form) => {
+      const result = workedMinutes(textField(form, "start"), textField(form, "end"), numberField(form, "break"));
+      const rows = [
+        { label: "근무시간", value: formatDuration(result.workedMinutes) },
+        { label: "소수 시간", value: `${formatNumber(decimalHours(result.workedMinutes), 2)}시간` },
+        { label: "총 분", value: `${formatNumber(result.workedMinutes, 0)}분` },
+        { label: "휴게 포함 체류 시간", value: formatDuration(result.spanMinutes) }
+      ];
+      if (result.overnight) rows.push({ label: "안내", value: "자정을 넘겨 다음 날 퇴근한 것으로 계산했습니다" });
+      return rows;
+    });
+  </script>
+</CalculatorPage>

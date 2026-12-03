@@ -3,12 +3,17 @@ import BaseLayout from "./BaseLayout.astro";
 import { SITE } from "../data/site.js";
 import { CATEGORIES, getCalculator, calculatorPath } from "../data/calculators.js";
 
-const { slug, intro, sections = [], faq = [], notes = [] } = Astro.props;
+const { slug, intro, howTo = [], sections = [], faq = [], notes = [] } = Astro.props;
 const calculator = getCalculator(slug);
 if (!calculator) throw new Error(`Unknown calculator slug: ${slug}`);
 const related = calculator.related.map((item) => getCalculator(item));
 ---
-<BaseLayout title={calculator.title} description={calculator.description} path={calculatorPath(slug)}>
+<BaseLayout
+  title={calculator.seoTitle}
+  description={calculator.description}
+  path={calculatorPath(slug)}
+  breadcrumb={[{ name: "홈", path: "/" }, { name: calculator.title, path: calculatorPath(slug) }]}
+>
   <main>
     <nav class="breadcrumb" aria-label="현재 위치">
       <a href="/">홈</a> <span aria-hidden="true">›</span> <span>{calculator.title}</span>
@@ -21,6 +26,13 @@ const related = calculator.related.map((item) => getCalculator(item));
     </section>
 
     <slot />
+
+    {howTo.length > 0 && (
+      <section class="explanation">
+        <h2>사용 방법</h2>
+        <ol>{howTo.map((text) => <li>{text}</li>)}</ol>
+      </section>
+    )}
 
     {sections.map((section) => (
       <section class="explanation">
@@ -67,6 +79,6 @@ const related = calculator.related.map((item) => getCalculator(item));
       </ul>
     </section>
 
-    <p class="page-meta">최종 업데이트 {SITE.updated} · 계산은 방문자의 브라우저에서만 이루어지며 입력값은 저장되거나 전송되지 않습니다.</p>
+    <p class="page-meta">최종 업데이트 {SITE.updated} · 계산식은 직접 계산한 기준값과 경계값으로 자동 검증합니다. 계산은 방문자의 브라우저에서만 이루어지며 입력값은 저장되거나 전송되지 않습니다. 오류를 발견하셨다면 <a href="/contact/">문의</a>해 주세요.</p>
   </main>
 </BaseLayout>

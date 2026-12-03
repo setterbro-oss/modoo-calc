@@ -2,9 +2,26 @@
 import "../styles/global.css";
 import { SITE, STATIC_PAGES } from "../data/site.js";
 
-const { title, description, path = "/", noindex = false } = Astro.props;
+const { title, description, path = "/", noindex = false, breadcrumb = [] } = Astro.props;
 const fullTitle = path === "/" ? title : `${title} | ${SITE.name}`;
 const canonical = Astro.site ? new URL(path, Astro.site).href : null;
+
+// Structured data is only added when the real domain is known (absolute URLs) and it matches the visible page.
+let jsonLd = null;
+if (Astro.site && path === "/") {
+  jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: new URL("/", Astro.site).href, inLanguage: "ko" };
+} else if (Astro.site && breadcrumb.length > 0) {
+  jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumb.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, Astro.site).href
+    }))
+  };
+}
 ---
 <html lang="ko">
   <head>
@@ -21,6 +38,7 @@ const canonical = Astro.site ? new URL(path, Astro.site).href : null;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <header class="site-header">

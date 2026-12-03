@@ -1,0 +1,152 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { depositInterest, savingsInterest, GENERAL_TAX_PERCENT } from "../../lib/interest.js";
+import { formatWon } from "../../lib/format.js";
+import { formatNumber } from "../../lib/number.js";
+
+const intro = "예금(목돈을 한 번에 맡기는 상품)과 적금(매달 일정액을 넣는 상품)의 만기 이자를 단리와 월복리로 계산하고, 이자소득세를 뺀 세후 금액까지 보여줍니다.";
+
+const dep = depositInterest({ principal: 10000000, annualRatePercent: 4, months: 12, method: "simple" });
+const depCompound = depositInterest({ principal: 10000000, annualRatePercent: 4, months: 12, method: "monthly-compound" });
+const sav = savingsInterest({ monthlyAmount: 300000, annualRatePercent: 4, months: 12, method: "simple" });
+const depSameMoney = depositInterest({ principal: 300000 * 12, annualRatePercent: 4, months: 12, method: "simple" });
+const share = formatNumber((sav.interestBeforeTax / depSameMoney.interestBeforeTax) * 100, 1);
+
+const howTo = [
+  "예금인지 적금인지 고릅니다. 적금은 매월 초에 같은 금액을 넣는다고 가정합니다.",
+  "예치 금액(또는 월 납입액), 연이율(%), 기간(개월)을 입력합니다. 1년은 12개월, 3년은 36개월입니다.",
+  "이자 방식(단리 또는 월복리)과 세금을 고릅니다. 일반과세는 15.4%, 비과세는 0%입니다.",
+  "계산하기를 누르면 세전·세후 이자와 만기금액이 나옵니다. 가입하려는 상품의 약관과 금리 조건을 함께 확인하세요."
+];
+
+const sections = [
+  {
+    title: "계산 공식과 가정",
+    paragraphs: [
+      "이자는 연이율을 12로 나눈 월 이율로 계산하며 이자와 세금은 원 단위 미만을 버립니다(내림). 은행마다 일수 계산이나 절사 방식이 달라 실제 지급액과 몇 원에서 수백 원 차이가 날 수 있습니다."
+    ],
+    formulas: [
+      "예금 단리 이자 = 원금 × 연이율 × 개월 ÷ 12",
+      "예금 월복리 만기금액 = 원금 × (1 + 연이율 ÷ 12)^개월",
+      "적금 단리 이자 = 월 납입액 × 연이율 ÷ 12 × n(n + 1) ÷ 2 (n = 납입 개월 수)",
+      "적금 월복리 만기금액 = 월 납입액 × Σ(1 + 연이율 ÷ 12)^k (k = 1 ~ n, 매월 초 납입)"
+    ]
+  },
+  {
+    title: "계산 예시",
+    paragraphs: [
+      `1,000만 원을 연 4%, 12개월 단리 예금에 넣으면 세전 이자는 ${formatWon(dep.interestBeforeTax)}입니다. 일반과세(${GENERAL_TAX_PERCENT}%)이면 세금이 ${formatWon(dep.tax)}이므로 세후 이자는 ${formatWon(dep.interestAfterTax)}이고 만기에 ${formatWon(dep.maturityAfterTax)}을 받습니다. 월복리로 계산하면 세전 이자가 ${formatWon(depCompound.interestBeforeTax)}으로 조금 더 많습니다.`,
+      `매월 30만 원을 연 4%, 12개월 단리 적금에 넣으면 총 납입액은 ${formatWon(sav.principalTotal)}이고 세전 이자는 ${formatWon(sav.interestBeforeTax)}입니다.`
+    ]
+  },
+  {
+    title: "적금 금리가 같아도 이자가 예금의 절반인 이유",
+    paragraphs: [
+      `적금은 매달 넣는 돈이 들어 있는 기간이 서로 다릅니다. 첫 달에 넣은 돈은 12개월 동안, 마지막 달에 넣은 돈은 1개월만 이자를 받습니다. 그래서 같은 금액(${formatWon(300000 * 12)})을 같은 4%로 1년 예금에 넣었을 때의 이자 ${formatWon(depSameMoney.interestBeforeTax)}와 비교하면 적금 이자 ${formatWon(sav.interestBeforeTax)}는 약 ${share}%입니다.`,
+      "금리 숫자만 보고 예금과 적금을 비교하면 이자가 같을 것으로 착각하기 쉽습니다. 실제 이자 총액으로 비교하세요."
+    ]
+  },
+  {
+    title: "이자소득세",
+    paragraphs: [
+      "일반적인 예·적금 이자에는 소득세 14%와 지방소득세 1.4%를 합친 15.4%가 원천징수됩니다. 비과세 상품은 0%를 선택하세요. 이자와 배당 등 금융소득이 연간 일정 금액(현재 2,000만 원)을 넘으면 종합과세 대상이 될 수 있습니다.",
+      "저율과세나 세금우대처럼 상품과 가입 자격에 따라 달라지는 세율은 이 계산기에 미리 넣지 않았습니다. 해당하는 세율을 알고 있다면 '직접 입력'에 소수점 첫째 자리까지 입력하세요."
+    ]
+  }
+];
+
+const faq = [
+  { q: "복리 적금과 단리 적금 중 어느 쪽이 유리한가요?", a: "같은 금리라면 월복리가 단리보다 이자가 조금 많습니다. 다만 단리 상품과 복리 상품은 금리가 서로 다르게 정해지므로 같은 금리로 비교하지 말고 실제 만기 수령액으로 비교하세요." },
+  { q: "우대금리나 중도해지 이율은 반영되나요?", a: "아니요. 입력한 연이율을 만기까지 그대로 적용합니다. 우대금리를 더한 최종 금리를 입력하면 되고, 중도해지 이자는 계산하지 않습니다." },
+  { q: "은행 앱의 이자와 다른 이유는 무엇인가요?", a: "은행은 일수 기준 계산, 원 단위 절사 시점, 만기일 처리 방식이 다를 수 있습니다. 이 계산기는 월 단위 이율로 계산하므로 소액 차이가 날 수 있습니다." },
+  { q: "금리가 중간에 바뀌는 변동금리 상품도 계산되나요?", a: "아니요. 금리가 한 번 정해지면 만기까지 같다고 가정하는 고정금리 계산입니다." }
+];
+
+const notes = [
+  "예치 금액은 1천억 원 이하, 월 납입액은 10억 원 이하의 정수, 기간은 1~600개월로 입력합니다.",
+  "연이율은 소수점 둘째 자리까지, 세율은 소수점 첫째 자리까지 입력할 수 있습니다.",
+  "이 계산은 참고용이며 가입 전에는 금융기관의 상품설명서와 약관을 확인해야 합니다."
+];
+---
+<CalculatorPage slug="interest" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+  <section class="calculator">
+    <h2>예금·적금 이자 계산</h2>
+    <form id="interest-form" novalidate>
+      <label for="kind">상품 종류</label>
+      <select id="kind" name="kind">
+        <option value="deposit">예금 (목돈을 한 번에 예치)</option>
+        <option value="savings">적금 (매월 초 납입)</option>
+      </select>
+      <label for="amount" id="amount-label">예치 금액 (원)</label>
+      <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" value="10000000" />
+      <div class="field-row">
+        <div><label for="rate">연이율 (%)</label><input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" value="4" /></div>
+        <div><label for="months">기간 (개월)</label><input id="months" name="months" type="text" inputmode="numeric" autocomplete="off" value="12" /></div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="method">이자 방식</label>
+          <select id="method" name="method">
+            <option value="simple">단리</option>
+            <option value="monthly-compound">월복리</option>
+          </select>
+        </div>
+        <div>
+          <label for="tax">이자소득세</label>
+          <select id="tax" name="tax">
+            <option value="15.4">일반과세 15.4%</option>
+            <option value="0">비과세 0%</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </div>
+      </div>
+      <div id="custom-tax-box" hidden>
+        <label for="custom-tax">직접 입력 세율 (%)</label>
+        <input id="custom-tax" name="customTax" type="text" inputmode="decimal" autocomplete="off" value="9.5" />
+      </div>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { depositInterest, savingsInterest } from "../../lib/interest.js";
+    import { formatWon } from "../../lib/format.js";
+    import { wireForm, numberField, textField } from "../../lib/ui.js";
+
+    const form = document.querySelector("#interest-form");
+    const kind = document.querySelector("#kind");
+    const tax = document.querySelector("#tax");
+
+    function syncLabels() {
+      document.querySelector("#amount-label").textContent = kind.value === "deposit" ? "예치 금액 (원)" : "월 납입액 (원)";
+      document.querySelector("#custom-tax-box").hidden = tax.value !== "custom";
+    }
+    kind.addEventListener("change", syncLabels);
+    tax.addEventListener("change", syncLabels);
+    syncLabels();
+
+    wireForm(form, (f) => {
+      const taxPercent = textField(f, "tax") === "custom" ? numberField(f, "customTax") : Number(textField(f, "tax"));
+      const common = {
+        annualRatePercent: numberField(f, "rate"),
+        months: numberField(f, "months"),
+        method: textField(f, "method"),
+        taxPercent
+      };
+      const amount = numberField(f, "amount");
+      const result = textField(f, "kind") === "deposit"
+        ? depositInterest({ ...common, principal: amount })
+        : savingsInterest({ ...common, monthlyAmount: amount });
+      return [
+        { label: "총 납입액", value: formatWon(result.principalTotal) },
+        { label: "세전 이자", value: formatWon(result.interestBeforeTax) },
+        { label: "이자소득세", value: formatWon(result.tax) },
+        { label: "세후 이자", value: formatWon(result.interestAfterTax) },
+        { label: "세전 만기금액", value: formatWon(result.maturityBeforeTax) },
+        { label: "세후 만기금액", value: formatWon(result.maturityAfterTax) }
+      ];
+    });
+  </script>
+</CalculatorPage>

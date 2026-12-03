@@ -1,0 +1,138 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { evaluate } from "../../lib/expr.js";
+import { formatNumber } from "../../lib/number.js";
+
+const intro = "계산할 식을 한 줄로 입력하고 계산하기를 누르세요. 더하기, 빼기, 곱하기, 나누기와 괄호, 거듭제곱을 지원하며 0.1 + 0.2 같은 소수 계산도 정확하게 처리합니다.";
+
+const mixed = evaluate("(1200 + 800) * 3 - 450 / 9");
+const power = evaluate("2 ^ 10");
+const decimal = evaluate("0.1 + 0.2");
+const negative = evaluate("-2 ^ 2");
+const negativeBase = evaluate("(-2) ^ 2");
+const root = evaluate("16 ^ 0.5");
+const chain = evaluate("2 ^ 3 ^ 2");
+
+const howTo = [
+  "계산할 식을 입력칸에 한 줄로 적습니다. 예: (1200 + 800) × 3 - 450 ÷ 9",
+  "곱하기는 × 또는 *, 나누기는 ÷ 또는 /, 거듭제곱은 ^를 씁니다. 쉼표(1,000)와 전각 숫자도 읽습니다.",
+  "계산하기 또는 엔터를 누르면 결과가 나옵니다. 아래 예시 버튼을 누르면 입력칸에 예시 식이 들어갑니다.",
+  "식에 오류가 있으면 어디가 문제인지 알려드립니다. 괄호의 짝과 연산 기호를 확인해 주세요."
+];
+
+const cart = evaluate("(15000 + 23000 + 8500) / 3");
+const interestSimple = evaluate("1200000 * 12 * 0.03");
+const area = evaluate("3.5 * 4.2");
+
+const sections = [
+  {
+    title: "지원하는 연산",
+    table: {
+      head: ["연산", "입력 방법", "예시"],
+      rows: [
+        ["더하기", "+", "12 + 8 = 20"],
+        ["빼기", "- 또는 −", "12 - 8 = 4"],
+        ["곱하기", "* 또는 ×", "12 * 8 = 96"],
+        ["나누기", "/ 또는 ÷", "12 / 8 = 1.5"],
+        ["거듭제곱", "^", `2 ^ 10 = ${formatNumber(power, 0)}`],
+        ["괄호", "( )", "(1 + 2) * 3 = 9"]
+      ]
+    }
+  },
+  {
+    title: "계산 순서 규칙",
+    paragraphs: [
+      "식은 수학의 계산 순서를 따릅니다. 괄호 안을 먼저 계산하고, 그다음 거듭제곱, 곱하기와 나누기, 마지막으로 더하기와 빼기를 계산합니다. 같은 순서의 연산은 왼쪽부터 차례로 계산합니다.",
+      `예를 들어 (1200 + 800) × 3 − 450 ÷ 9는 괄호 안을 먼저 계산해 2000 × 3 − 450 ÷ 9가 되고, 곱하기와 나누기를 계산해 6000 − 50이 되어 최종 결과는 ${formatNumber(mixed, 0)}입니다.`
+    ]
+  },
+  {
+    title: "자주 하는 실수",
+    list: [
+      `−2 ^ 2는 ${formatNumber(negative, 0)}입니다. 마이너스보다 거듭제곱을 먼저 계산하기 때문입니다. 2를 음수로 만든 뒤 제곱하려면 (−2) ^ 2로 입력하며 이때 결과는 ${formatNumber(negativeBase, 0)}입니다.`,
+      `2 ^ 3 ^ 2는 (2 ^ 3) ^ 2가 아니라 2 ^ (3 ^ 2)로 계산해 ${formatNumber(chain, 0)}입니다. 거듭제곱은 오른쪽부터 계산합니다.`,
+      "나눗셈의 순서에 주의하세요. 100 / 10 / 5는 왼쪽부터 계산해 2이고, 100 / (10 / 5)는 50입니다.",
+      "퍼센트(%) 기호는 지원하지 않습니다. 20%는 0.2 또는 20 / 100으로 입력하세요. 할인율처럼 자주 쓰는 계산은 퍼센트 계산기와 할인 계산기를 쓰면 편합니다."
+    ]
+  },
+  {
+    title: "소수 계산이 정확한 이유",
+    paragraphs: [
+      `컴퓨터는 소수를 2진수로 저장해서 0.1 + 0.2를 그대로 계산하면 0.30000000000000004 같은 값이 나옵니다. 이 계산기는 연산 결과마다 유효 숫자 15자리로 정리해서 0.1 + 0.2의 결과를 ${formatNumber(decimal, 1)}로 보여줍니다.`,
+      "다만 유효 숫자는 약 15자리까지이므로 아주 큰 수와 아주 작은 수를 섞어 계산하면 작은 수가 사라질 수 있습니다. 금액처럼 자릿수가 중요한 계산은 결과를 한 번 더 확인하세요."
+    ]
+  },
+  {
+    title: "생활 속 활용 예시",
+    list: [
+      `장바구니 세 개의 평균 금액: (15000 + 23000 + 8500) / 3 = ${formatNumber(cart, 2)}`,
+      `월 120만 원을 12개월 동안 연 3%로 단순 계산한 값: 1200000 * 12 * 0.03 = ${formatNumber(interestSimple, 0)}`,
+      `가로 3.5m, 세로 4.2m 방의 넓이: 3.5 * 4.2 = ${formatNumber(area, 2)}㎡`,
+      "정확한 이자 계산은 예금·적금 이자 계산기를, 할인은 할인 계산기를 쓰면 공식과 세금까지 반영됩니다."
+    ]
+  }
+];
+
+const faq = [
+  { q: "제곱근은 어떻게 계산하나요?", a: `0.5제곱이 제곱근입니다. 16의 제곱근은 16 ^ 0.5로 입력하면 ${formatNumber(root, 0)}이 나옵니다. 음수의 제곱근처럼 실수 범위에서 정의되지 않는 값은 오류로 안내합니다.` },
+  { q: "0으로 나누면 어떻게 되나요?", a: "0으로 나눌 수 없다는 안내가 나옵니다. 수학적으로 정의되지 않는 계산이기 때문입니다." },
+  { q: "계산 기록이 남나요?", a: "계산은 브라우저 안에서만 이루어지고 어디에도 저장하거나 전송하지 않습니다. 화면에 보이는 최근 기록도 페이지를 닫으면 사라집니다." },
+  { q: "얼마나 긴 식까지 계산할 수 있나요?", a: "식은 200자까지, 괄호는 40겹까지 지원합니다. 결과의 크기가 10의 21제곱 이상이면 계산할 수 없다는 안내가 나옵니다." }
+];
+
+const notes = [
+  "지원하는 문자는 숫자, 소수점, + - * / × ÷ ^ ( ) 입니다.",
+  "코드를 실행하는 방식이 아니라 식을 직접 해석하는 방식이라 숫자와 연산 기호 이외의 입력은 거부합니다."
+];
+
+const examples = ["(1200 + 800) * 3 - 450 / 9", "2 ^ 10", "0.1 + 0.2", "-2 ^ 2", "(1 + 2) * (3 + 4)"];
+---
+<CalculatorPage slug="calculator" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+  <section class="calculator">
+    <h2>식 계산</h2>
+    <form id="calc-form" novalidate>
+      <label for="expression">계산할 식</label>
+      <input id="expression" name="expression" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: (1200 + 800) * 3 - 450 / 9" />
+      <div class="chips" aria-label="예시 식">
+        {examples.map((text) => <button type="button" class="chip" data-example={text}>{text}</button>)}
+      </div>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+    <div id="history-box" hidden>
+      <h3>이번 방문 계산 기록</h3>
+      <ul id="history" class="plain-list"></ul>
+    </div>
+  </section>
+
+  <script>
+    import { evaluate } from "../../lib/expr.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, textField } from "../../lib/ui.js";
+
+    const form = document.querySelector("#calc-form");
+    const input = document.querySelector("#expression");
+    const historyBox = document.querySelector("#history-box");
+    const history = document.querySelector("#history");
+
+    form.querySelectorAll("[data-example]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.getAttribute("data-example");
+        input.focus();
+      });
+    });
+
+    wireForm(form, (f) => {
+      const text = textField(f, "expression").trim();
+      const value = evaluate(text);
+      const shown = formatNumber(value, 10);
+      const item = document.createElement("li");
+      item.textContent = `${text} = ${shown}`;
+      history.prepend(item);
+      while (history.children.length > 5) history.lastElementChild.remove();
+      historyBox.hidden = false;
+      return [{ label: "결과", value: shown }];
+    });
+  </script>
+</CalculatorPage>

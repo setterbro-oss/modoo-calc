@@ -55,6 +55,13 @@ for (const route of routes) {
   else if (descriptions.has(description)) fail(`${route}: duplicate meta description also used by ${descriptions.get(description)}`);
   else descriptions.set(description, route);
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) fail(`${route}: expected exactly one <h1>`);
+  for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(block[1]);
+    } catch {
+      fail(`${route}: structured data (JSON-LD) is not valid JSON`);
+    }
+  }
   if (siteUrl) {
     const expected = new URL(route, siteUrl).href;
     if (!html.includes(`<link rel="canonical" href="${expected}"`)) fail(`${route}: canonical link should be ${expected}`);

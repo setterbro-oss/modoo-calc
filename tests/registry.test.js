@@ -27,6 +27,22 @@ test("제목과 설명은 계산기마다 고유하고 적당한 길이", () => 
   }
 });
 
+test("seoTitle은 계산기마다 고유하고 검색 결과에서 잘리지 않는 길이", () => {
+  const titles = calculators.map((c) => c.seoTitle);
+  assert.equal(new Set(titles).size, titles.length);
+  for (const c of calculators) {
+    assert.ok(c.seoTitle.length >= 15 && c.seoTitle.length <= 50, `${c.slug} seoTitle length ${c.seoTitle.length}`);
+    // 사이트 이름이 붙으면 " | 모든 계산기"가 더해지므로 지나치게 길지 않게 유지
+    assert.ok(`${c.seoTitle} | ${SITE.name}`.length <= 65, `${c.slug} full title`);
+    assert.ok(!/[!?]{2,}|★|☆/.test(c.seoTitle), "과장된 기호 금지");
+  }
+});
+
+test("사이트 설정: 이름과 문의 이메일", () => {
+  assert.equal(SITE.name, "모든 계산기");
+  assert.match(SITE.contactEmail, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+});
+
 test("모든 계산기에 대응하는 페이지 파일이 있고, 고아 페이지가 없음", () => {
   for (const c of calculators) {
     assert.ok(existsSync(join(root, `src/pages/calculators/${c.slug}.astro`)), `${c.slug} page`);

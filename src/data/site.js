@@ -1,11 +1,10 @@
-// Site-wide settings. Edit this file to rename the site or add a contact address.
+// Site-wide settings. Edit this file to rename the site or change the contact address.
 export const SITE = {
-  name: "모두의 계산기",
-  tagline: "생활에 필요한 계산을 쉽고 정확하게",
-  updated: "2026-11-30",
+  name: "모든 계산기",
+  tagline: "생활에 필요한 모든 계산을 쉽고 정확하게",
+  updated: "2026-12-02",
   year: 2026,
-  // Fill this in before applying for ads: visitors need a way to reach the operator.
-  contactEmail: ""
+  contactEmail: "setterbro@gmail.com"
 };
 
 export const STATIC_PAGES = [

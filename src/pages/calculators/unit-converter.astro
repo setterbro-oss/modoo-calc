@@ -1,0 +1,162 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { UNIT_GROUPS, convertUnit } from "../../lib/units.js";
+import { formatSmart } from "../../lib/number.js";
+
+const intro = "길이, 무게, 온도, 부피, 넓이, 속도를 원하는 단위로 바꿔 줍니다. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 자주 찾는 변환을 정확한 환산 비율로 계산합니다.";
+
+const example = (group, value, from, to) => formatSmart(convertUnit(group, value, from, to));
+
+const howTo = [
+  "단위 종류(길이, 무게, 온도 등)를 고릅니다.",
+  "바꾸고 싶은 값을 입력하고 현재 단위와 바꿀 단위를 고릅니다.",
+  "변환하기를 누르면 결과와 같은 종류의 모든 단위로 바꾼 값이 함께 나옵니다.",
+  "단위를 서로 바꾸고 싶다면 두 단위를 반대로 골라 다시 계산하면 됩니다."
+];
+
+const sections = [
+  {
+    title: "환산 기준",
+    paragraphs: [
+      "아래 값은 국제적으로 정의된 정확한 값입니다. 이 변환기는 이 값을 분수로 저장해 곱하고 나누기 때문에 환산 비율 자체에는 반올림 오차가 없습니다."
+    ],
+    table: {
+      head: ["단위", "정의된 값"],
+      rows: [
+        ["1 인치(in)", "2.54 cm"],
+        ["1 피트(ft)", "0.3048 m (12인치)"],
+        ["1 야드(yd)", "0.9144 m (3피트)"],
+        ["1 마일(mi)", "1.609344 km"],
+        ["1 파운드(lb)", "0.45359237 kg (16온스)"],
+        ["1 온스(oz)", "28.349523125 g"],
+        ["1 갤런(미국 gal)", "3.785411784 L (128 액량 온스)"],
+        ["1 에이커(acre)", "4046.8564224 ㎡"],
+        ["1 평", "400/121 ㎡ (약 3.3058 ㎡)"],
+        ["1 mph", "0.44704 m/s"],
+        ["1 노트(kn)", "1.852 km/h"]
+      ]
+    }
+  },
+  {
+    title: "온도 변환 공식",
+    paragraphs: [
+      "온도는 단위의 0도가 서로 달라서 곱셈만으로는 바꿀 수 없습니다. 섭씨를 기준으로 아래 식을 사용합니다."
+    ],
+    formulas: ["화씨(°F) = 섭씨(°C) × 9 ÷ 5 + 32", "섭씨(°C) = (화씨(°F) − 32) × 5 ÷ 9", "켈빈(K) = 섭씨(°C) + 273.15"],
+    list: [
+      `100°C는 ${example("temperature", 100, "C", "F")}°F, 체온 36.5°C는 ${example("temperature", 36.5, "C", "F")}°F입니다.`,
+      `−40°C와 −40°F는 같은 온도입니다(${example("temperature", -40, "C", "F")}°F).`,
+      "절대영도(−273.15°C, 0 K)보다 낮은 온도는 존재하지 않아서 이보다 낮은 값은 오류로 안내합니다."
+    ]
+  },
+  {
+    title: "자주 쓰는 변환 예시",
+    list: [
+      `키 170cm = ${example("length", 170, "cm", "ft")}피트 (${example("length", 170, "cm", "in")}인치)`,
+      `몸무게 70kg = ${example("weight", 70, "kg", "lb")}파운드`,
+      `1마일 = ${example("length", 1, "mi", "km")}km`,
+      `1갤런(미국) = ${example("volume", 1, "gal", "L")}리터`,
+      `100km/h = ${example("speed", 100, "kmh", "mph")}mph = ${example("speed", 100, "kmh", "ms")}m/s`,
+      `84㎡ = ${example("area", 84, "sqm", "pyeong")}평`
+    ]
+  },
+  {
+    title: "헷갈리기 쉬운 단위",
+    paragraphs: [
+      "갤런과 액량 온스, 컵은 미국과 영국이 서로 다릅니다. 이 변환기는 미국 기준입니다. 영국 갤런(약 4.546리터)과는 값이 다르니 영국식 레시피나 자동차 연비를 환산할 때는 주의하세요.",
+      "온스(oz)는 무게 단위이고 액량 온스(fl oz)는 부피 단위라서 서로 바꿀 수 없습니다. 이 변환기에서도 무게와 부피는 다른 종류로 분리해 두었습니다."
+    ]
+  }
+];
+
+const faq = [
+  { q: "결과 숫자가 길게 나오는 이유는 무엇인가요?", a: "정확한 환산 비율을 쓰므로 소수점이 길어질 수 있습니다. 결과는 소수점 여섯째 자리까지 보여주며, 아주 작은 값은 10의 거듭제곱 형태로 보여줍니다." },
+  { q: "한국에서 쓰는 근이나 돈 단위는 없나요?", a: "근은 고기와 채소 등 품목마다 기준이 다르고 돈은 귀금속에 쓰는 관습 단위라 정확한 공식 기준이 불분명해서 넣지 않았습니다. 평은 넓이 단위로 포함했습니다." },
+  { q: "서로 다른 종류의 단위는 바꿀 수 없나요?", a: "길이와 무게처럼 종류가 다른 단위는 바꿀 수 없습니다. 예를 들어 물 1리터가 몇 kg인지처럼 물질의 밀도가 필요한 변환은 지원하지 않습니다." },
+  { q: "단위 변환 결과를 믿어도 되나요?", a: "환산 비율은 국제적으로 정의된 값이고, 모든 단위 조합을 독립적으로 계산한 값과 비교해 자동 검증합니다. 다만 계약이나 규격처럼 중요한 용도에는 공식 문서의 값을 함께 확인하세요." },
+  { q: "변환 결과를 반올림해야 하나요?", a: "필요한 정밀도에 맞춰 직접 반올림하세요. 요리나 일상 용도라면 소수점 첫째 자리까지, 공학이나 규격 용도라면 필요한 유효 숫자까지 사용하는 것이 좋습니다." }
+];
+
+const notes = [
+  "값은 절댓값 1천조 이하로 입력합니다. 쉼표(1,000)도 입력할 수 있습니다.",
+  "갤런, 액량 온스, 컵은 미국 기준입니다."
+];
+
+const groups = Object.entries(UNIT_GROUPS).map(([key, group]) => ({
+  key,
+  label: group.label,
+  units: Object.entries(group.units).map(([unit, info]) => ({ key: unit, label: info.label }))
+}));
+---
+<CalculatorPage slug="unit-converter" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+  <section class="calculator">
+    <h2>단위 변환</h2>
+    <form id="unit-form" novalidate>
+      <label for="group">단위 종류</label>
+      <select id="group" name="group">
+        {groups.map((group) => <option value={group.key}>{group.label}</option>)}
+      </select>
+      <label for="amount">변환할 값</label>
+      <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" value="170" />
+      <div class="field-row">
+        <div><label for="from">현재 단위</label><select id="from" name="from"></select></div>
+        <div><label for="to">바꿀 단위</label><select id="to" name="to"></select></div>
+      </div>
+      <button type="submit">변환하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { UNIT_GROUPS, convertUnit } from "../../lib/units.js";
+    import { formatSmart } from "../../lib/number.js";
+    import { wireForm, numberField, textField } from "../../lib/ui.js";
+
+    const groups = Object.entries(UNIT_GROUPS).map(([key, group]) => ({
+      key,
+      units: Object.entries(group.units).map(([unit, info]) => ({ key: unit, label: info.label }))
+    }));
+    const defaults = { length: ["cm", "in"], weight: ["kg", "lb"], volume: ["L", "gal"], area: ["sqm", "pyeong"], speed: ["kmh", "mph"], temperature: ["C", "F"] };
+    const form = document.querySelector("#unit-form");
+    const groupSelect = document.querySelector("#group");
+    const fromSelect = document.querySelector("#from");
+    const toSelect = document.querySelector("#to");
+
+    function fill(select, units, selected) {
+      select.replaceChildren(...units.map((unit) => {
+        const option = document.createElement("option");
+        option.value = unit.key;
+        option.textContent = unit.label;
+        return option;
+      }));
+      select.value = selected;
+    }
+
+    function loadGroup() {
+      const group = groups.find((item) => item.key === groupSelect.value);
+      const [from, to] = defaults[group.key];
+      fill(fromSelect, group.units, from);
+      fill(toSelect, group.units, to);
+    }
+
+    groupSelect.addEventListener("change", loadGroup);
+    loadGroup();
+
+    wireForm(form, (f) => {
+      const key = textField(f, "group");
+      const group = groups.find((item) => item.key === key);
+      const value = numberField(f, "amount");
+      const from = textField(f, "from");
+      const to = textField(f, "to");
+      const fromLabel = group.units.find((unit) => unit.key === from).label;
+      const toLabel = group.units.find((unit) => unit.key === to).label;
+      const rows = [{ label: `${formatSmart(value)} ${fromLabel} =`, value: `${formatSmart(convertUnit(key, value, from, to))} ${toLabel}` }];
+      for (const unit of group.units) {
+        if (unit.key === from || unit.key === to) continue;
+        rows.push({ label: `· ${unit.label}`, value: formatSmart(convertUnit(key, value, from, unit.key)) });
+      }
+      return rows;
+    });
+  </script>
+</CalculatorPage>

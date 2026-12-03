@@ -138,3 +138,11 @@ details p { margin: 8px 0 0; }
 footer { text-align: center; padding: 28px 20px 40px; color: var(--muted); font-size: 0.9rem; background: var(--surface); border-top: 1px solid var(--line); }
 footer p { margin: 6px 0; }
 .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+.chip { margin-top: 0; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; background: var(--primary-soft); color: var(--primary); border: 1px solid #c9d8ff; border-radius: 999px; }
+.plain-list { list-style: none; padding-left: 0; margin: 8px 0 0; display: grid; gap: 6px; color: var(--muted); }
+.scroll-y { max-height: 380px; overflow: auto; margin-top: 16px; }
+.explanation ol { padding-left: 22px; margin: 8px 0 0; }
+.explanation ol li { margin: 4px 0; color: #38415a; }
+.home-intro { margin-top: 20px; color: #38415a; }

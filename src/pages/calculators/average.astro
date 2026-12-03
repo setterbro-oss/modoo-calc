@@ -1,0 +1,116 @@
+---
+import CalculatorPage from "../../layouts/CalculatorPage.astro";
+import { describe } from "../../lib/stats.js";
+import { formatNumber } from "../../lib/number.js";
+
+const intro = "숫자 목록을 붙여 넣으면 합계, 평균, 중앙값, 최빈값, 최솟값, 최댓값, 범위, 표준편차를 한 번에 계산합니다. 시험 점수, 월별 지출, 근무시간 기록의 평균을 구할 때 쓸 수 있습니다.";
+
+const classic = describe([2, 4, 4, 4, 5, 5, 7, 9]);
+const skewed = describe([10, 10, 10, 10, 100]);
+
+const howTo = [
+  "숫자를 공백, 줄바꿈, 쉼표 중 아무 것으로 구분해 입력칸에 적거나 붙여 넣습니다. 엑셀에서 한 열을 복사해 붙여 넣어도 됩니다.",
+  "계산하기를 누르면 열 가지 값이 한 번에 나옵니다.",
+  "평균과 중앙값이 크게 다르면 다른 값에 비해 유난히 크거나 작은 값이 섞여 있다는 신호입니다.",
+  "1,000처럼 천 단위 쉼표가 들어간 숫자는 쉼표가 구분 기호와 헷갈려서 오류로 안내합니다. 쉼표 없이 입력해 주세요."
+];
+
+const scores = describe([82, 90, 75, 68, 95]);
+
+const sections = [
+  {
+    title: "각 값의 의미",
+    list: [
+      "평균: 모든 값을 더해서 개수로 나눈 값입니다.",
+      "중앙값: 값을 크기 순서로 놓았을 때 가운데 값입니다. 개수가 짝수이면 가운데 두 값의 평균입니다.",
+      "최빈값: 가장 자주 나온 값입니다. 모든 값이 한 번씩만 나오면 최빈값이 없는 것으로 표시합니다.",
+      "범위: 최댓값에서 최솟값을 뺀 값으로 데이터가 퍼진 폭을 보여줍니다.",
+      "표준편차: 값들이 평균에서 평균적으로 얼마나 떨어져 있는지를 나타냅니다. 클수록 값이 흩어져 있습니다."
+    ]
+  },
+  {
+    title: "평균만 보면 틀릴 수 있습니다",
+    paragraphs: [
+      `10, 10, 10, 10, 100의 평균은 ${formatNumber(skewed.mean, 0)}이지만 중앙값은 ${formatNumber(skewed.median, 0)}입니다. 100이라는 큰 값 하나가 평균을 끌어올렸기 때문입니다. 월급이나 집값처럼 일부 값이 매우 큰 데이터에서는 평균보다 중앙값이 보통의 값을 더 잘 보여줍니다.`
+    ]
+  },
+  {
+    title: "모표준편차와 표본표준편차",
+    paragraphs: [
+      `가지고 있는 값이 대상 전체라면 모표준편차를, 전체에서 일부만 뽑은 표본이라면 표본표준편차를 씁니다. 모표준편차는 편차 제곱의 합을 개수(n)로 나누고, 표본표준편차는 n − 1로 나눕니다.`,
+      `예를 들어 2, 4, 4, 4, 5, 5, 7, 9는 평균이 ${formatNumber(classic.mean, 0)}이고 모표준편차는 ${formatNumber(classic.populationStdDev, 0)}, 표본표준편차는 약 ${formatNumber(classic.sampleStdDev, 4)}입니다. 값이 한 개뿐이면 표본표준편차를 계산할 수 없어 표시하지 않습니다.`
+    ],
+    formulas: ["평균 = 합계 ÷ 개수", "모표준편차 = √(Σ(값 − 평균)² ÷ n)", "표본표준편차 = √(Σ(값 − 평균)² ÷ (n − 1))"]
+  },
+  {
+    title: "이럴 때 활용하세요",
+    list: [
+      "시험 점수의 평균과 중앙값을 비교해 점수 분포를 파악할 때",
+      "월별 지출이나 매출의 평균을 구하고 얼마나 들쭉날쭉한지 확인할 때",
+      "측정값을 여러 번 기록한 뒤 평균과 오차(표준편차)를 정리할 때",
+      "엑셀을 열지 않고 숫자 몇 개의 합계와 평균을 빠르게 확인할 때"
+    ]
+  },
+  {
+    title: "계산 예시: 시험 점수",
+    paragraphs: [
+      `82, 90, 75, 68, 95점의 합계는 ${formatNumber(scores.sum, 0)}점이고 평균은 ${formatNumber(scores.mean, 0)}점입니다. 크기 순서로 놓으면 68, 75, 82, 90, 95이므로 가운데 값인 중앙값도 ${formatNumber(scores.median, 0)}점입니다. 최고점과 최저점의 차이(범위)는 ${formatNumber(scores.range, 0)}점이고 모표준편차는 약 ${formatNumber(scores.populationStdDev, 2)}점입니다.`,
+      "평균과 중앙값이 비슷하면 점수가 한쪽으로 치우치지 않고 고르게 분포한다고 볼 수 있습니다. 반대로 두 값의 차이가 크면 일부 점수가 평균을 끌어올리거나 끌어내리고 있는 것입니다."
+    ]
+  },
+  {
+    title: "엑셀 함수와 같은 결과입니다",
+    paragraphs: [
+      "이 계산기의 값은 스프레드시트의 함수와 대응됩니다. 평균은 AVERAGE, 중앙값은 MEDIAN, 모표준편차는 STDEV.P, 표본표준편차는 STDEV.S와 같은 값입니다. 엑셀을 열지 않고 숫자 몇 개만 빠르게 확인하고 싶을 때 같은 결과를 얻을 수 있습니다.",
+      "최빈값은 가장 자주 나온 값이 둘 이상이면 모두 보여준다는 점이 엑셀의 MODE.SNGL(하나만 반환)과 다릅니다."
+    ]
+  }
+];
+
+const faq = [
+  { q: "최빈값이 여러 개일 수 있나요?", a: "네. 가장 자주 나온 값이 둘 이상이면 모두 보여줍니다. 모든 값이 한 번씩만 나오면 '없음'으로 표시합니다." },
+  { q: "소수와 음수도 입력할 수 있나요?", a: "네. 소수점과 음수를 입력할 수 있습니다. 0.1 + 0.2 같은 소수 계산의 부동소수점 오차는 자동으로 정리됩니다." },
+  { q: "몇 개까지 입력할 수 있나요?", a: "한 번에 5,000개까지 입력할 수 있고 각 숫자의 절댓값은 1조 이하여야 합니다." },
+  { q: "가중평균은 계산되나요?", a: "이 계산기는 모든 값에 같은 비중을 두는 단순 평균만 계산합니다. 학점처럼 비중이 다른 평균은 학점 계산기를 사용하세요." },
+  { q: "엑셀에서 복사한 열을 붙여 넣어도 되나요?", a: "네. 엑셀에서 한 열을 복사해 붙여 넣으면 줄바꿈으로 구분된 숫자로 읽습니다. 단, 천 단위 쉼표가 들어간 셀은 쉼표를 없앤 값으로 붙여 넣어 주세요." }
+];
+
+const notes = [
+  "구분 기호는 공백, 줄바꿈, 쉼표, 세미콜론을 쓸 수 있습니다.",
+  "표준편차는 소수점 15자리 유효 숫자로 계산해 보여줍니다."
+];
+---
+<CalculatorPage slug="average" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+  <section class="calculator">
+    <h2>평균·통계 계산</h2>
+    <form id="stats-form" novalidate>
+      <label for="numbers">숫자 목록</label>
+      <textarea id="numbers" name="numbers" spellcheck="false" placeholder="예: 82 90 75 68 95">82 90 75 68 95</textarea>
+      <button type="submit">계산하기</button>
+      <div class="result" aria-live="polite" hidden></div>
+      <p class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <script>
+    import { parseNumberList, describe } from "../../lib/stats.js";
+    import { formatNumber } from "../../lib/number.js";
+    import { wireForm, textField } from "../../lib/ui.js";
+
+    wireForm(document.querySelector("#stats-form"), (form) => {
+      const r = describe(parseNumberList(textField(form, "numbers")));
+      return [
+        { label: "개수", value: `${formatNumber(r.count, 0)}개` },
+        { label: "합계", value: formatNumber(r.sum, 6) },
+        { label: "평균", value: formatNumber(r.mean, 6) },
+        { label: "중앙값", value: formatNumber(r.median, 6) },
+        { label: "최빈값", value: r.modes.length === 0 ? "없음" : `${r.modes.map((v) => formatNumber(v, 6)).join(", ")} (${r.modeCount}번)` },
+        { label: "최솟값", value: formatNumber(r.min, 6) },
+        { label: "최댓값", value: formatNumber(r.max, 6) },
+        { label: "범위", value: formatNumber(r.range, 6) },
+        { label: "모표준편차", value: formatNumber(r.populationStdDev, 6) },
+        { label: "표본표준편차", value: r.sampleStdDev === null ? "계산 불가 (값이 1개)" : formatNumber(r.sampleStdDev, 6) }
+      ];
+    });
+  </script>
+</CalculatorPage>
