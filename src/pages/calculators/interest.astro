@@ -3,6 +3,7 @@ import CalculatorPage from "../../layouts/CalculatorPage.astro";
 import { depositInterest, savingsInterest, GENERAL_TAX_PERCENT } from "../../lib/interest.js";
 import { formatWon } from "../../lib/format.js";
 import { formatNumber } from "../../lib/number.js";
+import { josa } from "../../lib/korean.js";
 
 const intro = "예금(목돈을 한 번에 맡기는 상품)과 적금(매달 일정액을 넣는 상품)의 만기 이자를 단리와 월복리로 계산하고, 이자소득세를 뺀 세후 금액까지 보여줍니다.";
 
@@ -42,7 +43,7 @@ const sections = [
   {
     title: "적금 금리가 같아도 이자가 예금의 절반인 이유",
     paragraphs: [
-      `적금은 매달 넣는 돈이 들어 있는 기간이 서로 다릅니다. 첫 달에 넣은 돈은 12개월 동안, 마지막 달에 넣은 돈은 1개월만 이자를 받습니다. 그래서 같은 금액(${formatWon(300000 * 12)})을 같은 4%로 1년 예금에 넣었을 때의 이자 ${formatWon(depSameMoney.interestBeforeTax)}와 비교하면 적금 이자 ${formatWon(sav.interestBeforeTax)}는 약 ${share}%입니다.`,
+      `적금은 매달 넣는 돈이 들어 있는 기간이 서로 다릅니다. 첫 달에 넣은 돈은 12개월 동안, 마지막 달에 넣은 돈은 1개월만 이자를 받습니다. 그래서 같은 금액(${formatWon(300000 * 12)})을 같은 4%로 1년 예금에 넣었을 때의 이자 ${josa(formatWon(depSameMoney.interestBeforeTax), "과/와")} 비교하면 적금 이자 ${josa(formatWon(sav.interestBeforeTax), "은/는")} 약 ${share}%입니다.`,
       "금리 숫자만 보고 예금과 적금을 비교하면 이자가 같을 것으로 착각하기 쉽습니다. 실제 이자 총액으로 비교하세요."
     ]
   },

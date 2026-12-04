@@ -2,6 +2,7 @@
 import CalculatorPage from "../../layouts/CalculatorPage.astro";
 import { BMI_CATEGORIES, calculateBmi } from "../../lib/bmi.js";
 import { formatNumber } from "../../lib/number.js";
+import { josa } from "../../lib/korean.js";
 
 const demo = calculateBmi(170, 65);
 
@@ -33,7 +34,7 @@ const sections = [
   {
     title: "계산 예시",
     paragraphs: [
-      `키 170cm, 몸무게 65kg이면 BMI는 ${formatNumber(demo.bmi, 1, 1)}로 '${demo.label}'에 해당합니다. 이 키에서 BMI 정상 범위(18.5 이상 23 미만)에 해당하는 몸무게는 약 ${formatNumber(demo.normalMinKg, 1, 1)}kg부터 ${formatNumber(demo.normalMaxKg, 1, 1)}kg까지입니다.`
+      `키 170cm, 몸무게 65kg이면 BMI는 ${josa(formatNumber(demo.bmi, 1, 1), "으로/로")} '${demo.label}'에 해당합니다. 이 키에서 BMI 정상 범위(18.5 이상 23 미만)에 해당하는 몸무게는 약 ${formatNumber(demo.normalMinKg, 1, 1)}kg부터 ${formatNumber(demo.normalMaxKg, 1, 1)}kg까지입니다.`
     ]
   },
   {

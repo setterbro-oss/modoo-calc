@@ -4,6 +4,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { calculators } from "../src/data/calculators.js";
+import { josaFor } from "../src/lib/korean.js";
 
 // 내부 품질 기준입니다. Google이 정한 공식 최소 기준이 아니라, 내용이 얇거나 복제된 페이지를
 // 자동으로 걸러 내기 위한 이 프로젝트의 점검 규칙입니다.
@@ -75,4 +76,18 @@ test("모든 계산기의 소개 문장과 메타 설명이 서로 다름", () =
 
 test("모든 계산기에 설명 페이지 내용이 있음", () => {
   assert.deepEqual(Object.keys(pages).sort(), calculators.map((c) => c.slug).sort());
+});
+
+test("숫자·금액·퍼센트·날짜 뒤의 조사가 받침에 맞음", () => {
+  const pairs = { 은: "은/는", 는: "은/는", 이: "이/가", 가: "이/가", 을: "을/를", 를: "을/를", 과: "과/와", 와: "과/와" };
+  const problems = [];
+  for (const [slug, content] of Object.entries(pages)) {
+    const text = allText(content);
+    for (const match of text.matchAll(/(\d|원|%|\d일 \([일월화수목금토]\))(은|는|이|가|을|를|과|와)(?=[\s.,;:'"」]|$)/g)) {
+      const before = text.slice(0, match.index + match[1].length);
+      const expected = josaFor(before, pairs[match[2]]);
+      if (expected !== match[2]) problems.push(`${slug}: ...${text.slice(Math.max(0, match.index - 14), match.index + 3)}... → '${expected}'이어야 함`);
+    }
+  }
+  assert.deepEqual(problems, []);
 });

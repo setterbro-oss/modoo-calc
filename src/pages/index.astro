@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE } from "../data/site.js";
 import { CATEGORIES, calculators, calculatorPath } from "../data/calculators.js";
+import { josa } from "../lib/korean.js";
 
 const groups = Object.entries(CATEGORIES)
   .map(([key, label]) => ({ label, items: calculators.filter((item) => item.category === key) }))
@@ -10,7 +11,7 @@ const featured = ["age", "dday", "discount", "interest", "loan", "area"].map((sl
 ---
 <BaseLayout
   title={`${SITE.name} - 무료 온라인 계산기 모음 (만 나이·디데이·대출·이자·평수)`}
-  description={`${SITE.name}은 만 나이, 디데이, 할인, 예금·적금 이자, 대출 상환, 평수, 글자 수, 학점, BMI 등 ${calculators.length}가지 계산기를 계산식과 설명과 함께 제공하는 무료 계산기 사이트입니다.`}
+  description={`${josa(SITE.name, "은/는")} 만 나이, 디데이, 할인, 예금·적금 이자, 대출 상환, 평수, 글자 수, 학점, BMI 등 ${calculators.length}가지 계산기를 계산식과 설명과 함께 제공하는 무료 계산기 사이트입니다.`}
   path="/"
 >
   <main>
@@ -47,7 +48,7 @@ const featured = ["age", "dday", "discount", "interest", "loan", "area"].map((sl
     ))}
 
     <section class="explanation">
-      <h2>{SITE.name}이 다른 점</h2>
+      <h2>{josa(SITE.name, "이/가")} 다른 점</h2>
       <ul>
         <li>모든 계산은 방문자의 브라우저 안에서 이루어지며, 입력한 값은 저장하거나 서버로 보내지 않습니다.</li>
         <li>각 계산기마다 사용 방법, 계산식, 반올림 기준, 적용 범위와 한계, 자주 묻는 질문을 함께 적어 두었습니다.</li>

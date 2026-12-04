@@ -56,3 +56,10 @@ test("localStorage·쿠키를 사용하지 않음 (개인정보처리방침과 �
     assert.doesNotMatch(read(file), /localStorage|sessionStorage|document\.cookie/, file);
   }
 });
+
+test("사이트 이름 뒤에 조사를 직접 붙이지 않음 (josa 함수를 사용)", () => {
+  // "모든 계산기은" 같은 오류를 막기 위해 {SITE.name} 바로 뒤에 은/는/이/가/을/를/과/와가 오면 안 됩니다.
+  for (const file of walk("src").filter((f) => /\.(astro|js)$/.test(f))) {
+    assert.doesNotMatch(read(file), /SITE\.name\}?[은는이가을를과와](?![가-힣]*다)/, file);
+  }
+});

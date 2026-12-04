@@ -1,12 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE } from "../data/site.js";
+import { josa } from "../lib/korean.js";
 ---
-<BaseLayout title="사이트 안내" description={`${SITE.name}이 어떤 사이트인지, 계산 결과를 어떻게 만들고 검증하는지 안내합니다.`} path="/about/">
+<BaseLayout title="사이트 안내" description={`${josa(SITE.name, "이/가")} 어떤 사이트인지, 계산 결과를 어떻게 만들고 검증하는지 안내합니다.`} path="/about/">
   <main>
     <section class="intro">
       <h1>사이트 안내</h1>
-      <p>{SITE.name}은 생활에 필요한 계산을 쉽게, 그리고 정확하게 해결하도록 만든 무료 계산기 모음입니다.</p>
+      <p>{josa(SITE.name, "은/는")} 생활에 필요한 계산을 쉽게, 그리고 정확하게 해결하도록 만든 무료 계산기 모음입니다.</p>
     </section>
 
     <section class="explanation">

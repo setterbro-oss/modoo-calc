@@ -3,6 +3,7 @@ import CalculatorPage from "../../layouts/CalculatorPage.astro";
 import { SCALES, calculateGpa } from "../../lib/gpa.js";
 import { formatNumber } from "../../lib/number.js";
 import { evaluate } from "../../lib/expr.js";
+import { josa } from "../../lib/korean.js";
 
 const demo = [
   { credits: 3, grade: "A+" },
@@ -63,7 +64,7 @@ const sections = [
   {
     title: "목표 평점 계획 세우기",
     paragraphs: [
-      `지금까지 평점평균이 3.5이고 수강한 학점이 100학점일 때, 이번 학기 18학점을 평균 4.0으로 받으면 전체 평점평균은 (3.5 × 100 + 4.0 × 18) ÷ 118 = ${formatNumber(target, 2)}가 됩니다. 이미 쌓인 학점이 많을수록 한 학기 성적이 전체 평점에 주는 영향은 작아집니다.`,
+      `지금까지 평점평균이 3.5이고 수강한 학점이 100학점일 때, 이번 학기 18학점을 평균 4.0으로 받으면 전체 평점평균은 (3.5 × 100 + 4.0 × 18) ÷ 118 = ${josa(formatNumber(target, 2), "이/가")} 됩니다. 이미 쌓인 학점이 많을수록 한 학기 성적이 전체 평점에 주는 영향은 작아집니다.`,
       "이 계산기에서 이번 학기 과목을 입력해 학기 평점을 구한 뒤, 위와 같은 방식으로 누적 평점에 반영해 보세요. 학교마다 평점 반올림과 재수강 규정이 다르므로 공식 성적은 학교 시스템 기준을 따라야 합니다."
     ]
   }

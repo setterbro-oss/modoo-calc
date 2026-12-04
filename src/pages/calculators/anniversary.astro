@@ -1,6 +1,7 @@
 ---
 import CalculatorPage from "../../layouts/CalculatorPage.astro";
 import { makeDate, anniversaryDate, formatKoreanDate, describeDifference } from "../../lib/dates.js";
+import { josa } from "../../lib/korean.js";
 
 const start = makeDate(2026, 1, 1);
 const dayOne = anniversaryDate(start, 100);
@@ -22,7 +23,7 @@ const sections = [
   {
     title: "100일은 언제일까요?",
     paragraphs: [
-      `연인이나 아기의 기념일을 셀 때는 보통 시작한 날을 1일로 셉니다. 이 방식으로 2026년 1월 1일을 시작일로 하면 100일째는 ${formatKoreanDate(dayOne)}입니다. 시작일을 0일로 보고 100일 뒤를 계산하면 ${formatKoreanDate(dayZero)}로 하루 차이가 납니다.`,
+      `연인이나 아기의 기념일을 셀 때는 보통 시작한 날을 1일로 셉니다. 이 방식으로 2026년 1월 1일을 시작일로 하면 100일째는 ${formatKoreanDate(dayOne)}입니다. 시작일을 0일로 보고 100일 뒤를 계산하면 ${josa(formatKoreanDate(dayZero), "으로/로")} 하루 차이가 납니다.`,
       "이 계산기는 '시작일을 1일로 계산' 옵션으로 두 방식을 바꿔 볼 수 있으며 기본값은 첫날을 1일로 세는 방식입니다."
     ],
     formulas: ["N일째 날짜 = 시작일 + (N − 1)일 (시작일을 1일로 셀 때)", "N일 뒤 날짜 = 시작일 + N일 (시작일을 0일로 볼 때)"]
@@ -49,7 +50,7 @@ const sections = [
   {
     title: "기념일을 챙길 때 알아 두면 좋은 점",
     paragraphs: [
-      `100일은 흔히 백일 전통에서 이어진 기념일이며, 연인뿐 아니라 아기, 반려동물, 금연이나 운동 같은 목표에도 많이 씁니다. 1000일은 날짜로 환산하면 ${thousandSpan.years}년 ${thousandSpan.months}개월 ${thousandSpan.days}일 정도의 기간입니다. 2026년 1월 1일에 시작했다면 ${formatKoreanDate(thousand)}이 1000일째입니다.`,
+      `100일은 흔히 백일 전통에서 이어진 기념일이며, 연인뿐 아니라 아기, 반려동물, 금연이나 운동 같은 목표에도 많이 씁니다. 1000일은 날짜로 환산하면 ${thousandSpan.years}년 ${thousandSpan.months}개월 ${thousandSpan.days}일 정도의 기간입니다. 2026년 1월 1일에 시작했다면 ${josa(formatKoreanDate(thousand), "이/가")} 1000일째입니다.`,
       "기념일이 주말이나 공휴일에 걸리면 식당과 숙소 예약이 일찍 마감될 수 있으니 계산 결과의 요일을 먼저 확인하고 예약 일정을 잡으세요. 윤년이 끼어 있어도 이 계산기는 달력의 실제 일수로 계산하므로 별도로 보정할 필요가 없습니다."
     ]
   },
