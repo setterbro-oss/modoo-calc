@@ -92,3 +92,4 @@ GitHub 저장소를 Cloudflare Workers & Pages에 연결합니다. Settings → 
 - Search Console에서 색인과 실제 방문 확인
 - 개인정보처리방침에 실제 광고 사용 내용 반영
 - 광고를 넣는 단계에서는 계산 버튼·입력칸과 광고가 가깝지 않게 배치하고, 광고 금지 테스트 규칙은 승인 후 의도적으로 조정
+
