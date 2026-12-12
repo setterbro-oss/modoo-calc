@@ -129,10 +129,11 @@ const notes = [
     wireForm(form, (f) => {
       wrap.hidden = true;
       const method = textField(f, "method");
+      const months = numberField(f, "months");
       const result = loanSchedule({
         principal: numberField(f, "principal"),
         annualRatePercent: numberField(f, "rate"),
-        months: numberField(f, "months"),
+        months,
         method
       });
 
@@ -152,6 +153,9 @@ const notes = [
       else if (method === "equal-principal") {
         rows.push({ label: "첫 달 상환액", value: won(result.firstPayment) });
         rows.push({ label: "마지막 달 상환액", value: won(result.lastPayment) });
+      } else if (months === 1) {
+        // With one month the only payment is interest plus the whole principal.
+        rows.push({ label: "만기 상환액 (원금 + 이자)", value: won(result.lastPayment) });
       } else {
         rows.push({ label: "매월 이자", value: won(result.firstPayment) });
         rows.push({ label: "마지막 달 (원금 포함)", value: won(result.lastPayment) });
