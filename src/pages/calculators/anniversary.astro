@@ -117,8 +117,9 @@ const notes = [
     const tableBody = document.querySelector("#anniv-table");
     form.querySelector("#anniv-start").value = todayISO();
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    let calculated = false;
+
+    function calculate() {
       try {
         const start = parseISODate(textField(form, "start"));
         const startIsDayOne = new FormData(form).get("dayone") !== null;
@@ -145,11 +146,22 @@ const notes = [
           result.hidden = true;
         }
         clearError(error);
+        calculated = true;
       } catch (caught) {
         if (!isInputError(caught)) throw caught;
         tableWrap.hidden = true;
         showError(error, result, caught.message);
       }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
+    // 이미 계산한 뒤 체크 상자를 바꾸면 이전 결과가 남지 않도록 바로 다시 계산한다.
+    form.elements["dayone"].addEventListener("change", () => {
+      if (calculated) calculate();
     });
   </script>
 </CalculatorPage>
