@@ -141,11 +141,11 @@ const notes = [
 
     wireForm(document.querySelector("#sqm-form"), (form) => {
       const sqm = numberField(form, "sqm");
-      return [{ label: `${formatNumber(sqm, 2)}㎡ =`, value: `${formatNumber(sqmToPyeong(sqm), 2, 2)}평` }];
+      return [{ label: `${formatNumber(sqm, 6)}㎡ =`, value: `${formatNumber(sqmToPyeong(sqm), 2, 2)}평` }];
     });
     wireForm(document.querySelector("#pyeong-form"), (form) => {
       const pyeong = numberField(form, "pyeong");
-      return [{ label: `${formatNumber(pyeong, 2)}평 =`, value: `${formatNumber(pyeongToSqm(pyeong), 2, 2)}㎡` }];
+      return [{ label: `${formatNumber(pyeong, 6)}평 =`, value: `${formatNumber(pyeongToSqm(pyeong), 2, 2)}㎡` }];
     });
   </script>
 </CalculatorPage>

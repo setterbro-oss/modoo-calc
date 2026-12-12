@@ -166,12 +166,22 @@ const scaleOptions = Object.entries(SCALES).map(([key, value]) => ({ key, label:
 
     wireForm(form, () => {
       const courses = [...rowsBox.children]
-        .map((row) => ({
-          creditsText: row.querySelector(".course-credits").value.trim(),
-          grade: row.querySelector(".course-grade").value
-        }))
-        .filter((course) => course.creditsText !== "")
-        .map((course) => ({ credits: parseNumberInput(course.creditsText), grade: course.grade }));
+        .map((row) => {
+          const grade = row.querySelector(".course-grade");
+          return {
+            creditsText: row.querySelector(".course-credits").value.trim(),
+            name: row.querySelector(".course-name").value.trim(),
+            grade: grade.value,
+            // A row nobody touched keeps the first grade option and has no name or credits.
+            untouched: grade.selectedIndex === 0
+          };
+        })
+        // Skip only completely empty rows. A row with a name or a changed grade but no credits is an input mistake.
+        .filter((course) => !(course.creditsText === "" && course.name === "" && course.untouched))
+        .map((course) => {
+          if (course.creditsText === "") throw new TypeError("학점을 입력하지 않은 과목이 있습니다. 학점을 입력하거나 그 과목의 입력을 지워 주세요.");
+          return { credits: parseNumberInput(course.creditsText), grade: course.grade };
+        });
 
       const result = calculateGpa(courses, scaleSelect.value);
       const rows = [
