@@ -4,7 +4,7 @@ export const SITE = {
   tagline: "생활에 필요한 모든 계산을 쉽고 정확하게",
   updated: "2026-12-12",
   year: 2026,
-  contactEmail: "setterbro@gmail.com"
+  contactEmail: "contact@ever-calc.com"
 };
 
 export const STATIC_PAGES = [

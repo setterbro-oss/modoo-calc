@@ -41,6 +41,8 @@ test("seoTitle은 계산기마다 고유하고 검색 결과에서 잘리지 않
 test("사이트 설정: 이름과 문의 이메일", () => {
   assert.equal(SITE.name, "모든 계산기");
   assert.match(SITE.contactEmail, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+  // 문의 주소는 개인 계정이 아니라 사이트 도메인의 전용 주소를 쓴다(Cloudflare Email Routing으로 전달).
+  assert.match(SITE.contactEmail, /@ever-calc\.com$/);
 });
 
 test("모든 계산기에 대응하는 페이지 파일이 있고, 고아 페이지가 없음", () => {
