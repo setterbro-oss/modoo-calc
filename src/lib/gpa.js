@@ -19,8 +19,9 @@ export const SCALES = {
 export const PASS_FAIL = "P/NP";
 
 export function gradePoint(scaleKey, grade) {
-  const scale = SCALES[scaleKey];
+  const scale = Object.hasOwn(SCALES, scaleKey) ? SCALES[scaleKey] : undefined;
   if (!scale) throw new RangeError("지원하지 않는 만점 기준입니다.");
+  if (!Object.hasOwn(scale.tenths, grade)) throw new RangeError("선택할 수 없는 성적입니다.");
   return scale.tenths[grade] / 10;
 }
 
@@ -29,7 +30,7 @@ export function gradePoint(scaleKey, grade) {
  * courses: [{ credits, grade }]. Credits may have one decimal place.
  */
 export function calculateGpa(courses, scaleKey) {
-  const scale = SCALES[scaleKey];
+  const scale = Object.hasOwn(SCALES, scaleKey) ? SCALES[scaleKey] : undefined;
   if (!scale) throw new RangeError("지원하지 않는 만점 기준입니다.");
   if (!Array.isArray(courses) || courses.length === 0) {
     throw new RangeError("과목을 하나 이상 입력해 주세요.");
@@ -53,7 +54,7 @@ export function calculateGpa(courses, scaleKey) {
       excludedTenths += c10;
       continue;
     }
-    if (!(course.grade in scale.tenths)) throw new RangeError("선택할 수 없는 성적입니다.");
+    if (!Object.hasOwn(scale.tenths, course.grade)) throw new RangeError("선택할 수 없는 성적입니다.");
     creditsTenths += c10;
     weighted += c10 * scale.tenths[course.grade];
   }

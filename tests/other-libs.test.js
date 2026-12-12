@@ -333,3 +333,15 @@ test("평 ↔ ㎡ 잘못된 입력", () => {
   assert.throws(() => pyeongToSqm(NaN), TypeError);
   assert.throws(() => pyeongToSqm("3"), TypeError);
 });
+
+test("GPA는 객체 기본 속성 이름을 성적이나 만점 기준으로 받아들이지 않는다", () => {
+  for (const bad of ["toString", "constructor", "__proto__", "hasOwnProperty", "Z", ""]) {
+    assert.throws(() => calculateGpa([{ credits: 3, grade: bad }], "4.5"), RangeError, `grade ${bad}`);
+    assert.throws(() => gradePoint("4.5", bad), RangeError, `gradePoint ${bad}`);
+  }
+  for (const badScale of ["toString", "constructor", "__proto__", "5.0"]) {
+    assert.throws(() => calculateGpa([{ credits: 3, grade: "A+" }], badScale), RangeError, `scale ${badScale}`);
+    assert.throws(() => gradePoint(badScale, "A+"), RangeError, `gradePoint scale ${badScale}`);
+  }
+  assert.equal(calculateGpa([{ credits: 3, grade: "A+" }], "4.5").gpaText, "4.50");
+});
