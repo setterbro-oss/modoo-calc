@@ -30,14 +30,20 @@ export function loanSchedule(input) {
   const rows = [];
   let balance = principal;
 
+  // Equal-payment: payment = P*r / (1 - (1+r)^-n). expm1/log1p keep this accurate for tiny r and long terms.
+  // The principal repaid in month k is principal1 * (1+r)^(k-1), computed directly. Taking
+  // "payment - interest" instead loses all precision when the first principal part is far smaller
+  // than the interest (high rate, long term).
+  const growthMinusOne = r === 0 ? 0 : Math.expm1(months * Math.log1p(r));
   const payment = method === "equal-payment"
-    ? (r === 0 ? principal / months : (principal * r) / (1 - Math.pow(1 + r, -months)))
+    ? (r === 0 ? principal / months : (principal * r * (growthMinusOne + 1)) / growthMinusOne)
     : null;
+  const firstPrincipal = method === "equal-payment" && r !== 0 ? (principal * r) / growthMinusOne : null;
 
   for (let month = 1; month <= months; month += 1) {
     const interest = balance * r;
     let principalPart;
-    if (method === "equal-payment") principalPart = payment - interest;
+    if (method === "equal-payment") principalPart = r === 0 ? payment : firstPrincipal * Math.exp((month - 1) * Math.log1p(r));
     else if (method === "equal-principal") principalPart = principal / months;
     else principalPart = month === months ? principal : 0;
     if (month === months) principalPart = balance; // absorb floating-point drift in the last month
