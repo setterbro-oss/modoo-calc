@@ -76,3 +76,15 @@ test("경로 형식과 고정 페이지", () => {
   assert.ok(SITE.name.length > 0);
   assert.match(SITE.updated, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test("review 필드: 법령·세율·기준 의존 페이지만 두고, 날짜 형식과 점검 항목을 확인", () => {
+  const withReview = calculators.filter((c) => c.review);
+  assert.deepEqual(withReview.map((c) => c.slug).sort(), ["age", "bmi", "interest", "unit-converter"]);
+  const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+  for (const c of withReview) {
+    assert.ok(c.review.lastReviewed === null || isDate(c.review.lastReviewed), `${c.slug} lastReviewed`);
+    assert.ok(isDate(c.review.nextReview), `${c.slug} nextReview`);
+    assert.ok(c.review.topics.length >= 10, `${c.slug} topics`);
+    if (c.review.lastReviewed) assert.ok(c.review.nextReview > c.review.lastReviewed, `${c.slug} review order`);
+  }
+});
