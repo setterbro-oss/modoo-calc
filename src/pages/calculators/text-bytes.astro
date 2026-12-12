@@ -69,7 +69,7 @@ const faq = [
   { q: "입력한 글이 서버로 전송되나요?", a: "아니요. 계산은 방문자의 브라우저 안에서만 이루어지고 입력한 글은 저장되거나 전송되지 않습니다." },
   { q: "줄바꿈은 몇 바이트인가요?", a: "UTF-8에서 줄바꿈(엔터) 한 번은 1바이트로 계산합니다. 윈도우 환경에서 저장한 파일처럼 줄바꿈이 두 글자로 처리되는 경우에는 바이트가 더 늘어날 수 있습니다." },
   { q: "공백은 글자 수에 포함되나요?", a: "'글자 수(공백 포함)'에는 공백과 줄바꿈이 포함되고 '글자 수(공백 제외)'에는 포함되지 않습니다. 둘 다 표시되니 필요한 값을 쓰세요." },
-  { q: "이모지는 한 글자로 세나요?", a: "네. 가족 이모지처럼 여러 문자가 합쳐진 이모지도 사용자가 보는 대로 한 글자로 셉니다. 다만 UTF-8 바이트는 합쳐진 문자 수만큼 커져서 한 글자가 10바이트를 넘을 수도 있습니다." }
+  { q: "이모지는 한 글자로 세나요?", a: "네. 가족 이모지처럼 여러 문자가 합쳐진 이모지도 사용자가 보는 대로 한 글자로 셉니다. 다만 UTF-8 바이트는 합쳐진 문자 수만큼 커져서 한 글자가 10바이트를 넘을 수도 있습니다. 오래된 브라우저처럼 글자 단위 분리 기능이 없는 환경에서는 글자 수가 근사값으로 나오며 이때는 계산기 아래에 안내가 표시됩니다." }
 ];
 
 const notes = [
@@ -97,6 +97,7 @@ const notes = [
       <div class="stat"><span>UTF-8 바이트</span><strong id="s-utf8">0</strong></div>
       <div class="stat"><span>한글 2바이트 방식</span><strong id="s-two">0</strong></div>
     </div>
+    <p class="hint" id="text-approx" hidden>이 브라우저는 글자 단위 분리 기능을 지원하지 않아 이모지나 결합 문자의 글자 수가 실제보다 많게 나올 수 있습니다(근사값). 바이트 수는 영향이 없습니다.</p>
     <p class="error" id="text-error" role="alert" hidden></p>
   </section>
 
@@ -107,6 +108,7 @@ const notes = [
 
     const input = document.querySelector("#text-input");
     const error = document.querySelector("#text-error");
+    const approx = document.querySelector("#text-approx");
     const ids = { chars: "#s-chars", charsWithoutSpaces: "#s-nospace", lines: "#s-lines", utf8Bytes: "#s-utf8", twoByteStyleBytes: "#s-two" };
 
     function update() {
@@ -115,6 +117,7 @@ const notes = [
         for (const [key, selector] of Object.entries(ids)) {
           document.querySelector(selector).textContent = formatNumber(result[key], 0);
         }
+        approx.hidden = result.graphemeExact;
         clearError(error);
       } catch (caught) {
         if (!isInputError(caught)) throw caught;

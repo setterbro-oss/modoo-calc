@@ -91,3 +91,40 @@ test("숫자·금액·퍼센트·날짜 뒤의 조사가 받침에 맞음", () =
   }
   assert.deepEqual(problems, []);
 });
+
+// 참고 자료 링크는 실제로 열어서 내용을 확인한 공식 사이트만 허용합니다.
+// 새 출처를 추가하려면 링크를 직접 열어 확인한 뒤 이 목록에 도메인을 추가하세요. (AI가 기억으로 만든 주소 금지)
+const ALLOWED_SOURCE_HOSTS = new Set([
+  "health.kdca.go.kr", // 질병관리청 국가건강정보포털
+  "www.kosso.or.kr", // 대한비만학회
+  "opinion.lawmaking.go.kr", // 법제처 국민참여입법센터(법령해석례)
+  "www.law.go.kr", // 국가법령정보센터
+  "www.kats.go.kr" // 국가기술표준원
+]);
+
+test("참고 자료: https 공식 사이트만, 이름과 설명이 있고 중복되지 않음", () => {
+  for (const [slug, content] of Object.entries(pages)) {
+    const urls = new Set();
+    for (const source of content.sources ?? []) {
+      const url = new URL(source.url);
+      assert.equal(url.protocol, "https:", `${slug}: ${source.url}`);
+      assert.ok(ALLOWED_SOURCE_HOSTS.has(url.hostname), `${slug}: 허용되지 않은 출처 ${url.hostname}`);
+      assert.ok(source.name.length >= 4, `${slug}: 출처 이름`);
+      assert.ok(source.note.length >= 30, `${slug}: 출처 설명이 너무 짧음`);
+      assert.ok(!urls.has(source.url), `${slug}: 같은 출처가 두 번 있음`);
+      urls.add(source.url);
+    }
+  }
+});
+
+test("법령·건강·단위 기준에 의존하는 계산기에는 공식 참고 자료가 있음", () => {
+  for (const slug of ["bmi", "age", "interest", "area", "unit-converter"]) {
+    assert.ok((pages[slug].sources ?? []).length >= 1, `${slug}에 참고 자료가 없음`);
+  }
+});
+
+test("BMI 설명: 분류가 반올림 전 값 기준이라는 설명이 있음", () => {
+  const text = allText(pages.bmi);
+  assert.match(text, /반올림하기 전의 실제 값/);
+  assert.doesNotMatch(text, /22\.9가 되는/);
+});

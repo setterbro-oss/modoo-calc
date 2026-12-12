@@ -3,7 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import { SITE } from "../data/site.js";
 import { CATEGORIES, getCalculator, calculatorPath } from "../data/calculators.js";
 
-const { slug, intro, howTo = [], sections = [], faq = [], notes = [] } = Astro.props;
+const { slug, intro, howTo = [], sections = [], faq = [], notes = [], sources = [] } = Astro.props;
 const calculator = getCalculator(slug);
 if (!calculator) throw new Error(`Unknown calculator slug: ${slug}`);
 const related = calculator.related.map((item) => getCalculator(item));
@@ -67,6 +67,17 @@ const related = calculator.related.map((item) => getCalculator(item));
       <section class="notice">
         <h2>사용 시 참고사항</h2>
         <ul>{notes.map((text) => <li>{text}</li>)}</ul>
+      </section>
+    )}
+
+    {sources.length > 0 && (
+      <section class="explanation">
+        <h2>참고 자료</h2>
+        <ul class="source-list">
+          {sources.map((item) => (
+            <li><a href={item.url} rel="noopener noreferrer" target="_blank">{item.name}</a> <span class="muted">{item.note}</span></li>
+          ))}
+        </ul>
       </section>
     )}
 

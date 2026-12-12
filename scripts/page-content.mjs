@@ -17,7 +17,7 @@ const runnable = frontmatter
 const temp = join(dirname(file), `__content-${process.pid}.mjs`);
 writeFileSync(
   temp,
-  `${runnable}\nexport const __content = { intro: typeof intro === "string" ? intro : "", howTo: typeof howTo === "undefined" ? [] : howTo, sections, faq, notes };\n`
+  `${runnable}\nexport const __content = { intro: typeof intro === "string" ? intro : "", howTo: typeof howTo === "undefined" ? [] : howTo, sections, faq, notes, sources: typeof sources === "undefined" ? [] : sources };\n`
 );
 try {
   const { __content } = await import(pathToFileURL(temp).href);

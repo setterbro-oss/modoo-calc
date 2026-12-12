@@ -69,9 +69,17 @@ const sections = [
   }
 ];
 
+const sources = [
+  {
+    "name": "국가기술표준원 - 법정단위 FAQ",
+    "url": "https://www.kats.go.kr/content.do?cmsid=78",
+    "note": "법정단위와 비법정단위의 구분, 인치·피트·마일·야드·갤런·온스·파운드 등의 환산값(1인치 = 25.4mm, 1마일 = 1.609344km 등)을 안내합니다."
+  }
+];
+
 const faq = [
   { q: "결과 숫자가 길게 나오는 이유는 무엇인가요?", a: "정확한 환산 비율을 쓰므로 소수점이 길어질 수 있습니다. 결과는 소수점 여섯째 자리까지 보여주며, 아주 작은 값은 10의 거듭제곱 형태로 보여줍니다." },
-  { q: "한국에서 쓰는 근이나 돈 단위는 없나요?", a: "근은 고기와 채소 등 품목마다 기준이 다르고 돈은 귀금속에 쓰는 관습 단위라 정확한 공식 기준이 불분명해서 넣지 않았습니다. 평은 넓이 단위로 포함했습니다." },
+  { q: "한국에서 쓰는 근이나 돈 단위는 없나요?", a: "국가기술표준원은 근, 돈, 평 같은 단위를 법정단위가 아닌 비법정단위로 분류하고 거래에서는 g, kg, ㎡ 같은 법정단위를 쓰도록 안내합니다. 그래서 근과 돈은 넣지 않았고, 평은 부동산에서 널리 쓰이는 참고용으로만 넓이 환산에 포함했습니다." },
   { q: "서로 다른 종류의 단위는 바꿀 수 없나요?", a: "길이와 무게처럼 종류가 다른 단위는 바꿀 수 없습니다. 예를 들어 물 1리터가 몇 kg인지처럼 물질의 밀도가 필요한 변환은 지원하지 않습니다." },
   { q: "단위 변환 결과를 믿어도 되나요?", a: "환산 비율은 국제적으로 정의된 값이고, 모든 단위 조합을 독립적으로 계산한 값과 비교해 자동 검증합니다. 다만 계약이나 규격처럼 중요한 용도에는 공식 문서의 값을 함께 확인하세요." },
   { q: "변환 결과를 반올림해야 하나요?", a: "필요한 정밀도에 맞춰 직접 반올림하세요. 요리나 일상 용도라면 소수점 첫째 자리까지, 공학이나 규격 용도라면 필요한 유효 숫자까지 사용하는 것이 좋습니다." }
@@ -88,7 +96,7 @@ const groups = Object.entries(UNIT_GROUPS).map(([key, group]) => ({
   units: Object.entries(group.units).map(([unit, info]) => ({ key: unit, label: info.label }))
 }));
 ---
-<CalculatorPage slug="unit-converter" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes}>
+<CalculatorPage slug="unit-converter" intro={intro} howTo={howTo} sections={sections} faq={faq} notes={notes} sources={sources}>
   <section class="calculator">
     <h2>단위 변환</h2>
     <form id="unit-form" novalidate>

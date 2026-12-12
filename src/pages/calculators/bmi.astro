@@ -5,6 +5,7 @@ import { formatNumber } from "../../lib/number.js";
 import { josa } from "../../lib/korean.js";
 
 const demo = calculateBmi(170, 65);
+const border = calculateBmi(170, 66.35); // exact BMI is just below 23
 
 const intro = "키와 몸무게를 입력하면 BMI(체질량지수)와 대한비만학회 기준 분류, 정상 체중 범위를 알려드립니다. 어디까지나 참고용 지표입니다.";
 
@@ -20,21 +21,22 @@ const howTo = [
 const heights = [150, 160, 165, 170, 175, 180];
 const rangeRows = heights.map((cm) => {
   const r = calculateBmi(cm, 60);
-  return [`${cm}cm`, `${formatNumber(r.normalMinKg, 1, 1)}kg ~ ${formatNumber(r.normalMaxKg, 1, 1)}kg`];
+  return [`${cm}cm`, `${formatNumber(r.normalMinKg, 1, 1)}kg 이상 ~ ${formatNumber(r.normalMaxKg, 1, 1)}kg 미만`];
 });
 
 const sections = [
   {
     title: "BMI 계산 방법",
     paragraphs: [
-      "BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 이 계산기는 결과를 소수점 첫째 자리에서 반올림하고, 화면에 보이는 값으로 분류를 정합니다."
+      "BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. BMI는 소수점 첫째 자리에서 반올림해 보여주고, 저체중·정상 같은 분류는 반올림하기 전의 실제 값으로 판단합니다. 반올림하면 분류 기준에 닿게 되는 값은 오해가 없도록 소수점 둘째 자리까지 보여줍니다(둘째 자리는 버림)."
     ],
     formulas: ["BMI = 몸무게(kg) ÷ 키(m)²"]
   },
   {
     title: "계산 예시",
     paragraphs: [
-      `키 170cm, 몸무게 65kg이면 BMI는 ${josa(formatNumber(demo.bmi, 1, 1), "으로/로")} '${demo.label}'에 해당합니다. 이 키에서 BMI 정상 범위(18.5 이상 23 미만)에 해당하는 몸무게는 약 ${formatNumber(demo.normalMinKg, 1, 1)}kg부터 ${formatNumber(demo.normalMaxKg, 1, 1)}kg까지입니다.`
+      `키 170cm, 몸무게 65kg이면 BMI는 ${josa(formatNumber(demo.bmi, 1, 1), "으로/로")} '${demo.label}'에 해당합니다. 이 키에서 BMI 정상 범위(18.5 이상 23 미만)에 해당하는 몸무게는 약 ${formatNumber(demo.normalMinKg, 1, 1)}kg 이상 ${formatNumber(demo.normalMaxKg, 1, 1)}kg 미만입니다.`,
+      `기준값 바로 아래의 예: 키 170cm, 몸무게 66.35kg의 실제 BMI는 22.9585…로 23보다 작아 '${border.label}'입니다. 소수점 첫째 자리로 반올림하면 23.0이 되어 비만 전 단계처럼 보이므로, 이 계산기는 ${formatNumber(border.bmi, 2, 2)}처럼 둘째 자리까지 보여줍니다.`
     ]
   },
   {
@@ -69,15 +71,28 @@ const sections = [
   },
   {
     title: "키별 정상 체중 범위 (BMI 18.5 이상 23 미만 기준)",
-    paragraphs: ["아래 범위는 BMI가 18.5가 되는 몸무게부터 22.9가 되는 몸무게까지를 계산한 값입니다."],
+    paragraphs: ["아래 범위는 BMI가 18.5가 되는 몸무게부터 BMI가 23이 되기 직전의 몸무게까지를 계산한 값입니다. 소수점 둘째 자리에서 반올림한 약 값이며 상한 몸무게는 포함하지 않습니다."],
     table: { head: ["키", "정상 체중 범위"], rows: rangeRows }
+  }
+];
+
+const sources = [
+  {
+    "name": "질병관리청 국가건강정보포털 - 체질량지수·비만",
+    "url": "https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=39",
+    "note": "체질량지수의 정의(체중 ÷ 키의 제곱)와 우리나라의 비만 기준(25 이상)을 설명하는 보건 당국의 건강정보 페이지입니다."
+  },
+  {
+    "name": "대한비만학회",
+    "url": "https://www.kosso.or.kr/",
+    "note": "비만 진료지침과 분류 기준을 발표하는 학회의 공식 누리집입니다. 최신 진료지침은 이곳에서 확인하세요."
   }
 ];
 
 const faq = [
   { q: "BMI가 정상이면 건강하다는 뜻인가요?", a: "아니요. BMI는 체중과 키의 관계만 보여주는 간단한 지표입니다. 혈압, 혈당, 콜레스테롤, 생활 습관 같은 다른 요소는 반영하지 않습니다." },
   { q: "18세 미만도 계산할 수 있나요?", a: "계산은 되지만 분류는 성인 기준입니다. 성장기에는 연령별 성장도표를 사용해야 하므로 소아청소년과 의료진에게 문의하세요." },
-  { q: "정상 체중 범위는 어떻게 계산하나요?", a: "입력한 키에서 BMI가 18.5가 되는 몸무게부터 22.9가 되는 몸무게까지를 정상 범위로 보여줍니다. 소수점 둘째 자리에서 반올림합니다." },
+  { q: "정상 체중 범위는 어떻게 계산하나요?", a: "입력한 키에서 BMI가 18.5가 되는 몸무게(포함)부터 23이 되는 몸무게(미만)까지를 정상 범위로 보여줍니다. 소수점 둘째 자리에서 반올림한 약 값입니다." },
   { q: "BMI와 체지방률은 어떻게 다른가요?", a: "BMI는 키와 몸무게만으로 계산하는 지수이고 체지방률은 몸의 지방 비율을 직접 측정한 값입니다. 근육량이 많은 사람은 BMI가 높아도 체지방률은 낮을 수 있어서 두 지표를 함께 보는 것이 좋습니다." }
 ];
 
@@ -92,7 +107,7 @@ const notes = [
   howTo={howTo}
   sections={sections}
   faq={faq}
-  notes={notes}
+  notes={notes} sources={sources}
 >
   <section class="calculator">
     <h2>BMI 계산</h2>
@@ -115,9 +130,9 @@ const notes = [
     wireForm(document.querySelector("#bmi-form"), (form) => {
       const result = calculateBmi(numberField(form, "height"), numberField(form, "weight"));
       return [
-        { label: "BMI", value: formatNumber(result.bmi, 1, 1) },
+        { label: "BMI", value: formatNumber(result.bmi, result.bmiDigits, result.bmiDigits) },
         { label: "분류", value: result.label },
-        { label: "이 키의 정상 체중 범위", value: `${formatNumber(result.normalMinKg, 1, 1)}kg ~ ${formatNumber(result.normalMaxKg, 1, 1)}kg` }
+        { label: "이 키의 정상 체중 범위", value: `약 ${formatNumber(result.normalMinKg, 1, 1)}kg 이상 ~ ${formatNumber(result.normalMaxKg, 1, 1)}kg 미만` }
       ];
     });
   </script>

@@ -101,6 +101,7 @@ const scaleOptions = Object.entries(SCALES).map(([key, value]) => ({ key, label:
       <select id="scale" name="scale">
         {scaleOptions.map((option) => <option value={option.key}>{option.label}</option>)}
       </select>
+      <p class="hint">학교마다 성적별 평점이 조금씩 다릅니다. 이 계산기의 평점표는 널리 쓰이는 기준이므로 아래 평점표와 학교의 공식 규정을 함께 확인하세요.</p>
       <div class="rows" id="gpa-rows"></div>
       <div class="actions">
         <button type="button" class="secondary small" id="gpa-add">과목 추가</button>

@@ -11,7 +11,7 @@ import { roundHalfUp } from "../src/lib/number.js";
 // ---- 글자 수 · 바이트 ----
 test("analyzeText: 빈 문자열", () => {
   assert.deepEqual(analyzeText(""), {
-    chars: 0, charsWithoutSpaces: 0, codePoints: 0, lines: 0, utf8Bytes: 0, twoByteStyleBytes: 0
+    chars: 0, charsWithoutSpaces: 0, codePoints: 0, lines: 0, utf8Bytes: 0, twoByteStyleBytes: 0, graphemeExact: true
   });
 });
 
@@ -52,6 +52,23 @@ test("analyzeText: 분해된 한글(자모)도 1글자", () => {
   assert.equal(r.codePoints, 3);
   assert.equal(r.chars, 1);
   assert.equal(r.utf8Bytes, 9);
+});
+
+test("analyzeText: Intl.Segmenter가 없는 브라우저에서는 근사값임을 알림", () => {
+  const original = Intl.Segmenter;
+  try {
+    Intl.Segmenter = undefined;
+    const family = analyzeText("👨‍👩‍👧");
+    assert.equal(family.graphemeExact, false);
+    assert.equal(family.chars, 5); // 코드 포인트 기준으로 대체되어 과대 계산됨
+    assert.equal(family.utf8Bytes, 18); // 바이트는 영향 없음
+    const plain = analyzeText("한글 abc");
+    assert.equal(plain.graphemeExact, false);
+    assert.equal(plain.chars, 6); // 보통의 글자는 같은 결과
+  } finally {
+    Intl.Segmenter = original;
+  }
+  assert.equal(analyzeText("가").graphemeExact, true);
 });
 
 test("analyzeText: 잘못된 입력", () => {
@@ -220,8 +237,9 @@ test("calculateBmi: 일반 값과 정상 체중 범위", () => {
   const r = calculateBmi(170, 65);
   assert.equal(r.bmi, 22.5);
   assert.equal(r.key, "normal");
+  assert.equal(r.bmiDigits, 1);
   assert.equal(r.normalMinKg, 53.5); // 18.5 x 2.89 = 53.465
-  assert.equal(r.normalMaxKg, 66.2); // 22.9 x 2.89 = 66.181
+  assert.equal(r.normalMaxKg, 66.5); // 23 x 2.89 = 66.47 (23은 포함하지 않는 상한)
 });
 
 test("calculateBmi: 분류 경계 (한국 기준 18.5 / 23 / 25 / 30 / 35)", () => {
@@ -236,10 +254,49 @@ test("calculateBmi: 분류 경계 (한국 기준 18.5 / 23 / 25 / 30 / 35)", () 
   assert.equal(calculateBmi(170, 53).key, "underweight"); // 18.3
 });
 
-test("calculateBmi: 소수 첫째 자리 반올림 후 분류 (22.95 -> 23.0)", () => {
-  const r = calculateBmi(100, 22.95);
-  assert.equal(r.bmi, 23);
-  assert.equal(r.key, "preobese");
+test("calculateBmi: 분류는 반올림 전 실제 값으로 결정 (경계 근처)", () => {
+  // 170cm, 66.35kg: 실제 BMI 22.9585 -> 1자리 반올림은 23.0이지만 실제로는 23 미만이므로 '정상'
+  const near = calculateBmi(170, 66.35);
+  assert.equal(near.key, "normal");
+  assert.equal(near.bmi, 22.95); // 반올림이 아니라 버림으로 둘째 자리까지 표시
+  assert.equal(near.bmiDigits, 2);
+  const nearTwo = calculateBmi(100, 22.95);
+  assert.equal(nearTwo.key, "normal");
+  assert.equal(nearTwo.bmi, 22.95);
+  const almost = calculateBmi(100, 22.996);
+  assert.equal(almost.key, "normal");
+  assert.equal(almost.bmi, 22.99);
+  assert.equal(almost.bmiDigits, 2);
+  // 정확히 23이면 비만 전 단계
+  const exact = calculateBmi(100, 23);
+  assert.equal(exact.key, "preobese");
+  assert.equal(exact.bmi, 23);
+  assert.equal(exact.bmiDigits, 1);
+  // 18.5 바로 아래
+  const low = calculateBmi(200, 73.99);
+  assert.equal(low.key, "underweight");
+  assert.equal(low.bmiDigits, 2);
+  assert.equal(low.bmi, 18.49);
+});
+
+test("calculateBmi: 보이는 숫자와 분류가 항상 일치 (키 100~250cm x 몸무게 20~300kg 격자)", () => {
+  // 독립 기준: 몸무게를 0.1kg 단위 정수(w10)로 놓고 정수끼리 비교한다.
+  // BMI = w10 x 1000 / h^2, BMI < t (t는 10배한 정수 기준값) <=> w10 x 10000 < t10 x h^2
+  const cutoffs = [[185, "underweight"], [230, "normal"], [250, "preobese"], [300, "obese1"], [350, "obese2"]];
+  const expectedKey = (h, w10) => {
+    for (const [t10, key] of cutoffs) if (w10 * 10000 < t10 * h * h) return key;
+    return "obese3";
+  };
+  const limits = { underweight: 18.5, normal: 23, preobese: 25, obese1: 30, obese2: 35 };
+  for (let h = 100; h <= 250; h += 3) {
+    for (let w10 = 200; w10 <= 3000; w10 += 1) {
+      const r = calculateBmi(h, w10 / 10);
+      assert.equal(r.key, expectedKey(h, w10), `${h}cm ${w10 / 10}kg`);
+      // 화면에 보이는 숫자도 같은 분류 구간 안에 있어야 함
+      const upper = limits[r.key];
+      if (upper !== undefined) assert.ok(r.bmi < upper, `${h}cm ${w10 / 10}kg shown ${r.bmi}`);
+    }
+  }
 });
 
 test("calculateBmi: 잘못된 입력", () => {

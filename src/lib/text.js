@@ -1,7 +1,11 @@
 export const MAX_TEXT_LENGTH = 1_000_000;
 
+function canSegment() {
+  return typeof Intl !== "undefined" && typeof Intl.Segmenter === "function";
+}
+
 function countGraphemes(text) {
-  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+  if (canSegment()) {
     let count = 0;
     for (const _ of new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(text)) count += 1;
     return count;
@@ -15,6 +19,8 @@ function countGraphemes(text) {
  * - utf8Bytes: real UTF-8 size (Hangul 3 bytes, ASCII 1 byte, most emoji 4 bytes)
  * - twoByteStyleBytes: Hangul and every other non-ASCII character = 2 bytes, ASCII = 1 byte.
  *   This approximates how EUC-KR/CP949 based systems count; it is not an exact encoder.
+ * - graphemeExact: false when the browser has no Intl.Segmenter; then `chars` falls back to counting
+ *   code points, which can overcount emoji sequences and combined characters.
  */
 export function analyzeText(text) {
   if (typeof text !== "string") throw new TypeError("텍스트를 입력해 주세요.");
@@ -35,6 +41,7 @@ export function analyzeText(text) {
     codePoints,
     lines: text.length === 0 ? 0 : text.split(/\r\n|\r|\n/).length,
     utf8Bytes: new TextEncoder().encode(text).length,
-    twoByteStyleBytes
+    twoByteStyleBytes,
+    graphemeExact: canSegment()
   };
 }

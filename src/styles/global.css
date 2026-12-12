@@ -146,3 +146,6 @@ footer p { margin: 6px 0; }
 .explanation ol { padding-left: 22px; margin: 8px 0 0; }
 .explanation ol li { margin: 4px 0; color: #38415a; }
 .home-intro { margin-top: 20px; color: #38415a; }
+
+.source-list { padding-left: 20px; display: grid; gap: 8px; }
+.source-list .muted { display: block; }
