@@ -8,7 +8,8 @@
     "build": "astro build && node scripts/verify-dist.mjs",
     "verify": "node scripts/verify-dist.mjs",
     "preview": "astro preview",
-    "test": "node --test"
+    "test": "node --test",
+    "review:due": "node scripts/review-due.mjs"
   },
   "dependencies": {
     "astro": "^5.14.1"

@@ -11,6 +11,7 @@ export const CATEGORIES = {
 };
 
 // One entry per calculator page: src/pages/calculators/<slug>.astro
+// review (optional): 법령·세율·기준이 바뀔 수 있는 페이지의 점검 기록. lastReviewed가 null이면 아직 공식 자료로 점검하지 않았다는 뜻이다.
 // title: page heading and link text. seoTitle: the <title> shown in search results.
 export const calculators = [
   {
@@ -38,7 +39,12 @@ export const calculators = [
     category: "date",
     description: "생년월일과 기준일로 만 나이, 연 나이, 세는 나이와 다음 생일까지 남은 일수를 계산합니다. 2월 29일생 기준도 안내합니다.",
     short: "만 나이·연 나이·세는 나이 계산",
-    related: ["dday", "anniversary", "bmi"]
+    related: ["dday", "anniversary", "bmi"],
+    review: {
+      lastReviewed: null,
+      nextReview: "2027-03-12",
+      topics: "민법·행정기본법의 만 나이 원칙과 병역법·청소년보호법 등 예외 규정 안내"
+    }
   },
   {
     slug: "dday",
@@ -119,7 +125,12 @@ export const calculators = [
     category: "health",
     description: "키와 몸무게로 BMI를 계산하고 대한비만학회 기준으로 분류합니다. 같은 키에서의 정상 체중 범위와 BMI의 한계도 설명합니다.",
     short: "BMI와 한국 기준 비만도 분류",
-    related: ["percent", "age", "unit-converter"]
+    related: ["percent", "age", "unit-converter"],
+    review: {
+      lastReviewed: null,
+      nextReview: "2027-03-12",
+      topics: "대한비만학회 성인 BMI 분류 기준과 WHO 기준 비교 설명"
+    }
   },
   {
     slug: "calculator",
@@ -137,7 +148,12 @@ export const calculators = [
     category: "tools",
     description: "cm와 인치, kg과 파운드, 섭씨와 화씨, 리터와 갤런, 평과 ㎡ 등 길이·무게·온도·부피·넓이·속도 단위를 정확한 환산 비율로 변환합니다.",
     short: "길이·무게·온도·부피·넓이·속도 변환",
-    related: ["area", "bmi", "unit-price", "calculator"]
+    related: ["area", "bmi", "unit-price", "calculator"],
+    review: {
+      lastReviewed: null,
+      nextReview: "2027-03-12",
+      topics: "법정단위 안내와 환산값 출처(국가기술표준원 링크) 유효 여부"
+    }
   },
   {
     slug: "interest",
@@ -146,7 +162,12 @@ export const calculators = [
     category: "finance",
     description: "예금과 적금의 만기 이자를 단리·월복리로 계산하고 이자소득세를 뺀 세후 금액도 보여줍니다. 계산 공식과 가정을 함께 설명합니다.",
     short: "예금·적금 만기 이자와 세후 금액",
-    related: ["loan", "percent", "calculator"]
+    related: ["loan", "percent", "calculator"],
+    review: {
+      lastReviewed: null,
+      nextReview: "2027-03-12",
+      topics: "이자소득 원천징수세율 15.4%(소득세 14% + 지방소득세 1.4%)와 금융소득종합과세 안내"
+    }
   },
   {
     slug: "loan",
