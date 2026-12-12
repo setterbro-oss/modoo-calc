@@ -149,3 +149,22 @@ footer p { margin: 6px 0; }
 
 .source-list { padding-left: 20px; display: grid; gap: 8px; }
 .source-list .muted { display: block; }
+
+/* 대출 계산기: 방식 비교 그래프 */
+.chart { margin: 16px 0 0; }
+.chart svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-label { fill: var(--muted); font-size: 11px; }
+.chart-line { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-equal-payment { stroke: #2456d6; }
+.chart-equal-principal { stroke: #0b7a53; stroke-dasharray: 8 5; }
+.chart-bullet { stroke: #b45309; stroke-dasharray: 2 5; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0 !important; margin: 8px 0 4px; font-size: 0.9rem; }
+.swatch { display: inline-block; width: 22px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.swatch-equal-payment { border-top-style: solid; border-color: #2456d6; }
+.swatch-equal-principal { border-top-style: dashed; border-color: #0b7a53; }
+.swatch-bullet { border-top-style: dotted; border-color: #b45309; }
+#compare-wrap h3, #schedule-title { margin: 20px 0 6px; font-size: 1.05rem; }
+#compare-wrap[hidden], #chart-wrap[hidden], #schedule-title[hidden] { display: none; }
+#compare-wrap th:first-child, #compare-wrap td:first-child, #schedule-wrap th:first-child, #schedule-wrap td:first-child { white-space: nowrap; }
+#compare-wrap table { min-width: 560px; }

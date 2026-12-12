@@ -16,7 +16,7 @@ const howTo = [
   "대출금액(원), 연이율(%), 대출 기간(개월)을 입력합니다. 1년은 12개월, 3년은 36개월입니다.",
   "상환 방식을 고릅니다. 원리금균등은 매월 같은 금액, 원금균등은 매월 같은 원금, 만기일시는 이자만 내다 마지막에 원금을 갚습니다.",
   "계산하기를 누르면 월 상환액, 총이자, 총상환액과 회차별 상환표가 나옵니다.",
-  "같은 조건으로 방식만 바꿔 다시 계산하면 총이자 차이를 비교할 수 있습니다."
+  "계산하면 같은 조건에서 세 방식의 월 상환액과 총이자를 나란히 비교한 표와 월 상환액 변화 그래프가 함께 나옵니다."
 ];
 
 
@@ -107,6 +107,21 @@ const notes = [
       <div class="result" aria-live="polite" hidden></div>
       <p class="error" role="alert" hidden></p>
     </form>
+    <div id="compare-wrap" hidden>
+      <h3>같은 조건에서 세 방식 비교</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>상환 방식</th><th>월 상환액</th><th>총이자</th><th>총상환액</th><th>원리금균등 대비 총이자</th></tr></thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <figure id="chart-wrap" class="chart" hidden>
+        <svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+        <ul class="chart-legend" id="chart-legend"></ul>
+        <figcaption class="muted">가로축은 회차(개월), 세로축은 매월 내는 금액입니다. 만기일시는 매월 이자만 그렸고 마지막 달에 갚는 원금은 그래프에서 뺐습니다.</figcaption>
+      </figure>
+    </div>
+    <h3 id="schedule-title" hidden></h3>
     <div id="schedule-wrap" class="table-wrap scroll-y" hidden>
       <table>
         <thead><tr><th>회차</th><th>상환액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead>
@@ -116,7 +131,8 @@ const notes = [
   </section>
 
   <script>
-    import { loanSchedule } from "../../lib/loan.js";
+    import { loanSchedule, compareLoanMethods, paymentSeries } from "../../lib/loan.js";
+    import { chartGeometry, axisLabel } from "../../lib/chart.js";
     import { formatWon } from "../../lib/format.js";
     import { roundHalfUp } from "../../lib/number.js";
     import { wireForm, numberField, textField } from "../../lib/ui.js";
@@ -125,17 +141,85 @@ const notes = [
     const wrap = document.querySelector("#schedule-wrap");
     const body = document.querySelector("#schedule");
     const won = (value) => formatWon(roundHalfUp(value, 0));
+    const compareWrap = document.querySelector("#compare-wrap");
+    const compareBody = document.querySelector("#compare-body");
+    const chartWrap = document.querySelector("#chart-wrap");
+    const chart = document.querySelector("#chart");
+    const legend = document.querySelector("#chart-legend");
+    const scheduleTitle = document.querySelector("#schedule-title");
+    const SVG = "http://www.w3.org/2000/svg";
+    const METHOD_LABEL = { "equal-payment": "원리금균등", "equal-principal": "원금균등", bullet: "만기일시" };
+
+    function el(name, attrs = {}, text) {
+      const node = document.createElementNS(SVG, name);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function monthlyText(result, months) {
+      if (result.method === "equal-payment") return `매월 ${won(result.monthlyPayment)}`;
+      if (result.method === "equal-principal") return months === 1 ? won(result.firstPayment) : `첫 달 ${won(result.firstPayment)} → 마지막 달 ${won(result.lastPayment)}`;
+      if (months === 1) return `만기 ${won(result.lastPayment)}`;
+      return `매월 이자 ${won(result.firstPayment)}, 마지막 달 원금 포함 ${won(result.lastPayment)}`;
+    }
+
+    function differenceText(result) {
+      if (result.method === "equal-payment") return "기준";
+      if (result.interestVsEqualPayment === 0) return "차이 없음";
+      return `${won(result.interestDifferenceAbs)} ${result.interestVsEqualPayment < 0 ? "적음" : "많음"}`;
+    }
+
+    function renderComparison(input, months) {
+      const comparison = compareLoanMethods(input);
+      compareBody.replaceChildren(...comparison.map((result) => {
+        const tr = document.createElement("tr");
+        for (const text of [METHOD_LABEL[result.method], monthlyText(result, months), won(result.totalInterest), won(result.totalPayment), differenceText(result)]) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.append(td);
+        }
+        return tr;
+      }));
+      compareWrap.hidden = false;
+
+      chartWrap.hidden = months < 2;
+      if (months < 2) return;
+      const narrow = window.matchMedia("(max-width: 560px)").matches;
+      const g = chartGeometry(
+        paymentSeries(comparison).map((s) => ({ key: s.method, values: s.values })),
+        narrow ? { width: 340, height: 240, left: 50 } : undefined
+      );
+      const parts = [];
+      for (const tick of g.yTicks) {
+        parts.push(el("line", { x1: g.left, x2: g.width - g.right, y1: tick.y, y2: tick.y, class: "chart-grid" }));
+        parts.push(el("text", { x: g.left - 6, y: tick.y + 4, class: "chart-label", "text-anchor": "end" }, axisLabel(tick.value)));
+      }
+      for (const tick of g.xTicks) {
+        parts.push(el("text", { x: tick.x, y: g.height - g.bottom + 18, class: "chart-label", "text-anchor": "middle" }, `${tick.month}회`));
+      }
+      for (const line of g.lines) parts.push(el("polyline", { points: line.points, class: `chart-line chart-${line.key}`, fill: "none" }));
+      chart.replaceChildren(...parts);
+      chart.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
+      chart.setAttribute("aria-label", `월 상환액 변화 그래프. 원리금균등은 매월 ${won(comparison[0].monthlyPayment)}, 원금균등은 첫 달 ${won(comparison[1].firstPayment)}에서 마지막 달 ${won(comparison[1].lastPayment)}, 만기일시는 매월 이자 ${won(comparison[2].firstPayment)}입니다.`);
+      legend.replaceChildren(...comparison.map((result) => {
+        const li = document.createElement("li");
+        const swatch = document.createElement("span");
+        swatch.className = `swatch swatch-${result.method}`;
+        swatch.setAttribute("aria-hidden", "true");
+        li.append(swatch, METHOD_LABEL[result.method]);
+        return li;
+      }));
+    }
 
     wireForm(form, (f) => {
       wrap.hidden = true;
+      compareWrap.hidden = true;
+      scheduleTitle.hidden = true;
       const method = textField(f, "method");
       const months = numberField(f, "months");
-      const result = loanSchedule({
-        principal: numberField(f, "principal"),
-        annualRatePercent: numberField(f, "rate"),
-        months,
-        method
-      });
+      const input = { principal: numberField(f, "principal"), annualRatePercent: numberField(f, "rate"), months };
+      const result = loanSchedule({ ...input, method });
 
       body.replaceChildren(...result.rows.map((row) => {
         const tr = document.createElement("tr");
@@ -147,6 +231,9 @@ const notes = [
         return tr;
       }));
       wrap.hidden = false;
+      scheduleTitle.textContent = `${METHOD_LABEL[method]}상환 회차별 상환표`;
+      scheduleTitle.hidden = false;
+      renderComparison(input, months);
 
       const rows = [];
       if (method === "equal-payment") rows.push({ label: "월 상환액 (매월 동일)", value: won(result.monthlyPayment) });

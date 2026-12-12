@@ -1,5 +1,6 @@
 // Loan repayment schedules from a plain monthly-interest model (annual rate / 12).
 // Real lenders may count interest by actual days and round differently, so treat results as estimates.
+import { roundHalfUp } from "./number.js";
 
 export const LOAN_METHODS = ["equal-payment", "equal-principal", "bullet"];
 
@@ -53,4 +54,33 @@ export function loanSchedule(input) {
     totalInterest,
     totalPayment: principal + totalInterest
   };
+}
+
+/**
+ * Runs all three repayment methods for the same loan so the page can show them side by side.
+ * interestVsEqualPayment is the whole-won difference between the displayed (rounded) total interest
+ * of a method and of equal-payment (negative = less interest). interestDifferenceAbs is its size.
+ */
+export function compareLoanMethods({ principal, annualRatePercent, months }) {
+  const results = LOAN_METHODS.map((method) => ({
+    method,
+    ...loanSchedule({ principal, annualRatePercent, months, method })
+  }));
+  const baseline = roundHalfUp(results[0].totalInterest, 0);
+  return results.map((result) => ({
+    ...result,
+    interestVsEqualPayment: roundHalfUp(result.totalInterest, 0) - baseline,
+    interestDifferenceAbs: Math.abs(roundHalfUp(result.totalInterest, 0) - baseline)
+  }));
+}
+
+/**
+ * Monthly amounts for the comparison chart. For bullet repayment only the monthly interest is
+ * charted: its last payment also contains the whole principal and would flatten the other lines.
+ */
+export function paymentSeries(comparison) {
+  return comparison.map((result) => ({
+    method: result.method,
+    values: result.rows.map((row) => (result.method === "bullet" ? row.interest : row.payment))
+  }));
 }
