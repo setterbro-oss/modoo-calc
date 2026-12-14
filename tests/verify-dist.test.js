@@ -129,3 +129,35 @@ test("dist 폴더가 없으면 실패", () => {
   const result = run(join(tmpdir(), "does-not-exist-dist"));
   assert.equal(result.status, 1);
 });
+
+test("ads.txt가 없어도 통과하고, 올바른 줄만 있으면 통과", () => {
+  const dir = buildMock({
+    mutate: (files) => files.set("ads.txt", "# AdSense\ngoogle.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n")
+  });
+  const result = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("ads.txt에 형식이 틀린 줄이 있으면 실패", () => {
+  for (const line of [
+    "google.com, pub-12345, DIRECT, f08c47fec0942fa0",
+    "google.com, pub-1234567890123456, RESELLER, f08c47fec0942fa0",
+    "example.com, 1234, DIRECT",
+    "google.com, ca-pub-1234567890123456, DIRECT, f08c47fec0942fa0"
+  ]) {
+    const dir = buildMock({ mutate: (files) => files.set("ads.txt", `${line}\n`) });
+    const result = run(dir);
+    rmSync(dir, { recursive: true });
+    assert.equal(result.status, 1, line);
+    assert.match(result.stderr, /ads\.txt: not a valid Google AdSense line/, line);
+  }
+});
+
+test("ads.txt가 비어 있으면 실패", () => {
+  const dir = buildMock({ mutate: (files) => files.set("ads.txt", "# comment only\n\n") });
+  const result = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /ads\.txt is empty/);
+});
