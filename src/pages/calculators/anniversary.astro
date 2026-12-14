@@ -1,6 +1,6 @@
 ---
 import CalculatorPage from "../../layouts/CalculatorPage.astro";
-import { makeDate, anniversaryDate, formatKoreanDate, describeDifference } from "../../lib/dates.js";
+import { makeDate, anniversaryDate, formatKoreanDate, describeDifference, ANNIVERSARY_MILESTONES } from "../../lib/dates.js";
 import { josa } from "../../lib/korean.js";
 
 const start = makeDate(2026, 1, 1);
@@ -15,6 +15,16 @@ const howTo = [
   "계산하기를 누르면 100일, 200일, 300일, 365일, 500일, 1000일째 날짜와 요일이 표로 나옵니다.",
   "원하는 일 수(예: 777일)가 있으면 직접 입력 칸에 적어 계산하세요."
 ];
+
+const milestoneRows = ANNIVERSARY_MILESTONES.map((n) => [
+  `${n}일`,
+  formatKoreanDate(anniversaryDate(start, n)),
+  formatKoreanDate(anniversaryDate(start, n, { startIsDayOne: false }))
+]);
+
+const quitStart = makeDate(2026, 3, 1);
+const quitHundred = anniversaryDate(quitStart, 100);
+const quitNextDay = anniversaryDate(quitStart, 100, { startIsDayOne: false });
 
 const thousand = anniversaryDate(start, 1000);
 const thousandSpan = describeDifference(start, thousand);
@@ -35,8 +45,22 @@ const sections = [
     ]
   },
   {
-    title: "자주 찾는 기념일",
-    paragraphs: ["계산하기를 누르면 100일, 200일, 300일, 365일, 500일, 1000일째 날짜가 표로 나옵니다. 원하는 일 수가 따로 있으면 직접 입력 칸에 적어 주세요."]
+    title: "자주 찾는 기념일 날짜 예시",
+    paragraphs: [
+      "계산하기를 누르면 100일, 200일, 300일, 365일, 500일, 1000일째 날짜가 표로 나옵니다. 아래는 2026년 1월 1일을 시작일로 했을 때의 예시이며, 시작일을 1일로 셀 때와 0일로 볼 때 날짜가 하루씩 어긋나는 모습을 함께 보여 줍니다.",
+      "원하는 일 수가 따로 있으면 직접 입력 칸에 적어 주세요."
+    ],
+    table: {
+      head: ["기념일", "시작일을 1일로 셀 때", "시작일을 0일로 볼 때"],
+      rows: milestoneRows
+    }
+  },
+  {
+    title: "금연·운동 같은 목표 기간에 쓰기",
+    paragraphs: [
+      `목표 기간에도 같은 계산을 쓸 수 있습니다. 금연을 2026년 3월 1일에 시작했다면 100일째는 ${formatKoreanDate(quitHundred)}입니다. 시작한 날을 포함해 100일을 채우는 마지막 날이 이 날이고, 시작일을 0일로 보는 방식의 '100일 뒤'는 하루 늦은 ${formatKoreanDate(quitNextDay)}입니다.`,
+      "스스로 세는 목표라면 어느 쪽을 쓸지 처음에 정해 두고 끝까지 같은 방식으로 세는 것이 좋습니다. 중간에 방식을 바꾸면 달성일이 하루 달라져 헷갈릴 수 있습니다."
+    ]
   },
   {
     title: "이럴 때 활용하세요",
@@ -65,6 +89,7 @@ const sections = [
 
 const faq = [
   { q: "아기의 백일이나 돌잔치도 같은 방식인가요?", a: "백일은 태어난 날을 1일로 세는 방식으로 계산하는 경우가 많습니다. 돌은 보통 태어난 날의 다음 해 같은 날짜입니다. 집안이나 지역의 관습에 따라 다를 수 있습니다." },
+  { q: "시작일은 처음 만난 날과 사귀기로 한 날 중 무엇으로 정해야 하나요?", a: "정해진 규칙은 없습니다. 두 사람이 기념하기로 한 날을 기준으로 삼으면 됩니다. 어느 날을 시작일로 쓸지, 그 날을 1일로 셀지 서로 맞춰 두면 나중에 날짜가 다르게 나오는 일을 막을 수 있습니다." },
   { q: "N일 후 날짜만 알고 싶을 때는 어떻게 하나요?", a: "'직접 입력' 칸에 일 수를 넣고 '시작일을 1일로 계산'을 끄면 시작일로부터 N일 뒤 날짜가 나옵니다." },
   { q: "군 복무처럼 공식 기간 계산에도 쓸 수 있나요?", a: "복무 기간이나 법정 기간은 규정에 따라 계산 방식이 다를 수 있으므로 이 계산기의 결과를 공식 기준으로 사용하지 마세요." },
   { q: "N일 전 날짜도 구할 수 있나요?", a: "이 계산기는 시작일 이후의 N일째 날짜를 구합니다. 반대로 과거의 시작일을 알고 싶다면 D-Day·날짜 차이 계산기에서 두 날짜 사이의 일수를 확인해 보세요." }
