@@ -1,6 +1,6 @@
 ---
 import CalculatorPage from "../../layouts/CalculatorPage.astro";
-import { SCALES, calculateGpa } from "../../lib/gpa.js";
+import { SCALES, PASS_FAIL, calculateGpa } from "../../lib/gpa.js";
 import { formatNumber } from "../../lib/number.js";
 import { evaluate } from "../../lib/expr.js";
 import { josa } from "../../lib/korean.js";
@@ -85,6 +85,8 @@ const notes = [
 ];
 
 const scaleOptions = Object.entries(SCALES).map(([key, value]) => ({ key, label: value.label }));
+const initialGrades = [...SCALES[scaleOptions[0].key].order, PASS_FAIL];
+const initialRows = [1, 2, 3];
 ---
 <CalculatorPage
   slug="gpa"
@@ -102,7 +104,20 @@ const scaleOptions = Object.entries(SCALES).map(([key, value]) => ({ key, label:
         {scaleOptions.map((option) => <option value={option.key}>{option.label}</option>)}
       </select>
       <p class="hint">학교마다 성적별 평점이 조금씩 다릅니다. 이 계산기의 평점표는 널리 쓰이는 기준이므로 아래 평점표와 학교의 공식 규정을 함께 확인하세요.</p>
-      <div class="rows" id="gpa-rows"></div>
+      <div class="rows" id="gpa-rows">
+        {initialRows.map(() => (
+          <div class="row-item">
+            <div class="row-grid">
+              <input type="text" class="course-name" placeholder="과목명 (선택)" autocomplete="off" aria-label="과목명" />
+              <input type="text" class="course-credits" inputmode="decimal" placeholder="학점" autocomplete="off" aria-label="학점" />
+              <select class="course-grade" aria-label="성적">
+                {initialGrades.map((grade) => <option value={grade}>{grade === PASS_FAIL ? "P/NP (평점 제외)" : grade}</option>)}
+              </select>
+            </div>
+            <div class="actions"><button type="button" class="secondary small course-remove">삭제</button></div>
+          </div>
+        ))}
+      </div>
       <div class="actions">
         <button type="button" class="secondary small" id="gpa-add">과목 추가</button>
         <button type="submit">계산하기</button>
@@ -152,13 +167,18 @@ const scaleOptions = Object.entries(SCALES).map(([key, value]) => ({ key, label:
         </div>
         <div class="actions"><button type="button" class="secondary small course-remove">삭제</button></div>`;
       fillGrades(row.querySelector(".course-grade"));
-      row.querySelector(".course-remove").addEventListener("click", () => {
-        if (rowsBox.children.length > 1) row.remove();
-      });
+      wireRow(row);
       rowsBox.append(row);
     }
 
-    for (let i = 0; i < 3; i += 1) addRow();
+    function wireRow(row) {
+      row.querySelector(".course-remove").addEventListener("click", () => {
+        if (rowsBox.children.length > 1) row.remove();
+      });
+    }
+
+    // The first three rows are rendered in the HTML so the page does not shift when scripts run.
+    [...rowsBox.children].forEach(wireRow);
     document.querySelector("#gpa-add").addEventListener("click", addRow);
     scaleSelect.addEventListener("change", () => {
       rowsBox.querySelectorAll(".course-grade").forEach((select) => fillGrades(select, select.value));

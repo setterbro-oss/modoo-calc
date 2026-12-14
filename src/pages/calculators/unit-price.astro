@@ -1,6 +1,6 @@
 ---
 import CalculatorPage from "../../layouts/CalculatorPage.astro";
-import { compareUnitPrices } from "../../lib/unitprice.js";
+import { UNITS, compareUnitPrices } from "../../lib/unitprice.js";
 import { formatNumber } from "../../lib/number.js";
 
 const demo = compareUnitPrices([
@@ -25,6 +25,9 @@ const shipIncluded = compareUnitPrices([
   { name: "A", price: 22000 + 3000, quantity: 30, unit: "개" },
   { name: "B", price: 19000, quantity: 24, unit: "개" }
 ]);
+
+const unitNames = Object.keys(UNITS);
+const initialRows = [1, 2];
 
 const intro = "용량이 다른 상품의 가격과 수량을 입력하면 같은 기준 단위로 환산해서 어느 쪽이 더 저렴한지 알려드립니다.";
 
@@ -125,7 +128,21 @@ const notes = [
   <section class="calculator">
     <h2>단위당 가격 비교</h2>
     <form id="unit-form" novalidate>
-      <div class="rows" id="unit-rows"></div>
+      <div class="rows" id="unit-rows">
+        {initialRows.map((index) => (
+          <div class="row-item">
+            <div class="row-grid">
+              <input type="text" class="item-name" placeholder={`상품 ${index}`} autocomplete="off" aria-label={`상품 ${index} 이름`} />
+              <input type="text" class="item-price" inputmode="decimal" placeholder="가격(원)" autocomplete="off" aria-label={`상품 ${index} 가격`} />
+              <input type="text" class="item-quantity" inputmode="decimal" placeholder="수량" autocomplete="off" aria-label={`상품 ${index} 수량`} />
+              <select class="item-unit" aria-label={`상품 ${index} 단위`}>
+                {unitNames.map((unit) => <option value={unit} selected={unit === "g"}>{unit}</option>)}
+              </select>
+            </div>
+            <div class="actions"><button type="button" class="secondary small item-remove">삭제</button></div>
+          </div>
+        ))}
+      </div>
       <div class="actions">
         <button type="button" class="secondary small" id="unit-add">상품 추가</button>
         <button type="submit">비교하기</button>
@@ -168,14 +185,18 @@ const notes = [
         })
       );
       select.value = defaultUnit;
-      row.querySelector(".item-remove").addEventListener("click", () => {
-        if (rowsBox.children.length > 2) row.remove();
-      });
+      wireRow(row);
       rowsBox.append(row);
     }
 
-    addRow();
-    addRow();
+    function wireRow(row) {
+      row.querySelector(".item-remove").addEventListener("click", () => {
+        if (rowsBox.children.length > 2) row.remove();
+      });
+    }
+
+    // The first two rows are rendered in the HTML so the page does not shift when scripts run.
+    [...rowsBox.children].forEach(wireRow);
     document.querySelector("#unit-add").addEventListener("click", () => {
       const first = rowsBox.querySelector(".item-unit");
       addRow(first ? first.value : "g");
