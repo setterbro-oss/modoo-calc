@@ -99,7 +99,10 @@ const ALLOWED_SOURCE_HOSTS = new Set([
   "www.kosso.or.kr", // 대한비만학회
   "opinion.lawmaking.go.kr", // 법제처 국민참여입법센터(법령해석례)
   "www.law.go.kr", // 국가법령정보센터
-  "www.kats.go.kr" // 국가기술표준원
+  "www.kats.go.kr", // 국가기술표준원
+  "www.nts.go.kr", // 국세청
+  "m.korea.kr", // 대한민국 정책브리핑(정부 보도자료)
+  "www.index.go.kr" // e-나라지표(국가 공식 통계 지표)
 ]);
 
 test("참고 자료: https 공식 사이트만, 이름과 설명이 있고 중복되지 않음", () => {

@@ -12,6 +12,7 @@ export const CATEGORIES = {
 
 // One entry per calculator page: src/pages/calculators/<slug>.astro
 // review (optional): 법령·세율·기준이 바뀔 수 있는 페이지의 점검 기록. lastReviewed가 null이면 아직 공식 자료로 점검하지 않았다는 뜻이다.
+// 페이지 하단에 점검일이 표시되고, 방문자 기기 날짜가 nextReview 이후면 "점검 예정일이 지났다"는 안내가 자동으로 나타난다.
 // title: page heading and link text. seoTitle: the <title> shown in search results.
 export const calculators = [
   {
@@ -41,8 +42,8 @@ export const calculators = [
     short: "만 나이·연 나이·세는 나이 계산",
     related: ["dday", "anniversary", "bmi"],
     review: {
-      lastReviewed: null,
-      nextReview: "2027-03-12",
+      lastReviewed: "2026-12-15",
+      nextReview: "2027-12-15",
       topics: "민법·행정기본법의 만 나이 원칙과 병역법·청소년보호법 등 예외 규정 안내"
     }
   },
@@ -127,8 +128,8 @@ export const calculators = [
     short: "BMI와 한국 기준 비만도 분류",
     related: ["percent", "age", "unit-converter"],
     review: {
-      lastReviewed: null,
-      nextReview: "2027-03-12",
+      lastReviewed: "2026-12-15",
+      nextReview: "2027-12-15",
       topics: "대한비만학회 성인 BMI 분류 기준과 WHO 기준 비교 설명"
     }
   },
@@ -150,8 +151,8 @@ export const calculators = [
     short: "길이·무게·온도·부피·넓이·속도 변환",
     related: ["area", "bmi", "unit-price", "calculator"],
     review: {
-      lastReviewed: null,
-      nextReview: "2027-03-12",
+      lastReviewed: "2026-12-15",
+      nextReview: "2027-12-15",
       topics: "법정단위 안내와 환산값 출처(국가기술표준원 링크) 유효 여부"
     }
   },
@@ -164,8 +165,8 @@ export const calculators = [
     short: "예금·적금 만기 이자와 세후 금액",
     related: ["loan", "percent", "calculator"],
     review: {
-      lastReviewed: null,
-      nextReview: "2027-03-12",
+      lastReviewed: "2026-12-15",
+      nextReview: "2027-06-15",
       topics: "이자소득 원천징수세율 15.4%(소득세 14% + 지방소득세 1.4%)와 금융소득종합과세 안내"
     }
   },

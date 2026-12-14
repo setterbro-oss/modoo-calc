@@ -90,3 +90,16 @@ test("review 필드: 법령·세율·기준 의존 페이지만 두고, 날짜 �
     if (c.review.lastReviewed) assert.ok(c.review.nextReview > c.review.lastReviewed, `${c.slug} review order`);
   }
 });
+
+test("review: 점검을 마친 페이지는 다음 점검일이 1년 이내이고, 점검 예정일 경과 안내가 레이아웃에 있음", async () => {
+  const { readFileSync } = await import("node:fs");
+  const layout = readFileSync(new URL("../src/layouts/CalculatorPage.astro", import.meta.url), "utf8");
+  assert.match(layout, /review-expired/);
+  assert.match(layout, /data-next-review/);
+  for (const c of calculators.filter((item) => item.review && item.review.lastReviewed)) {
+    const last = new Date(`${c.review.lastReviewed}T00:00:00Z`);
+    const next = new Date(`${c.review.nextReview}T00:00:00Z`);
+    const days = (next - last) / 86400000;
+    assert.ok(days > 0 && days <= 366, `${c.slug}: 다음 점검일은 마지막 점검 후 1년 이내여야 함`);
+  }
+});
