@@ -106,6 +106,19 @@ if (siteUrl && existsSync(robotsFile) && !read(robotsFile).includes(`Sitemap: ${
   fail("robots.txt is missing the Sitemap line");
 }
 
+// ads.txt is optional. When it exists, every line must be a well-formed Google AdSense line,
+// so a typo in the publisher ID or a stray ad network cannot be deployed unnoticed.
+const adsTxtFile = join(dist, "ads.txt");
+if (existsSync(adsTxtFile)) {
+  const lines = read(adsTxtFile).split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !line.startsWith("#"));
+  if (lines.length === 0) fail("ads.txt is empty");
+  for (const line of lines) {
+    if (!/^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0$/.test(line)) {
+      fail(`ads.txt: not a valid Google AdSense line: "${line}"`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`verify-dist: ${errors.length} problem(s) found`);
   for (const error of errors) console.error(` - ${error}`);
