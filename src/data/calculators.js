@@ -86,7 +86,7 @@ export const calculators = [
   {
     slug: "text-bytes",
     title: "글자 수·바이트 계산기",
-    seoTitle: "글자수 세기 - 글자 수·바이트 계산기",
+    seoTitle: "글자 수 세기 - 글자 수·바이트 계산기",
     category: "text",
     description: "텍스트의 글자 수(공백 포함·제외), 줄 수, UTF-8 바이트, 한글 2바이트 방식 바이트를 입력 즉시 계산합니다. 입력한 글은 서버로 전송되지 않습니다.",
     short: "글자 수, 줄 수, 바이트 수 계산",

@@ -96,19 +96,23 @@ const related = calculator.related.map((item) => getCalculator(item));
       </p>
     )}
     {calculator.review && (
-      <p class="notice review-expired" data-next-review={calculator.review.nextReview} hidden>
-        이 페이지의 법령·기준 안내는 {calculator.review.nextReview}에 다시 점검할 예정이었지만 아직 점검 기록이 갱신되지 않았습니다. 그 사이 세율이나 기준이 바뀌었을 수 있으니 위 참고 자료의 공식 원문을 함께 확인해 주세요.
-      </p>
+      <div class="review-expired" data-next-review={calculator.review.nextReview}></div>
     )}
     {calculator.review && (
       <script is:inline>
         (function () {
-          var box = document.querySelector(".review-expired");
-          if (!box) return;
-          var due = box.getAttribute("data-next-review");
+          // The notice text is created only after the due date, so the page never carries
+          // an "overdue" sentence before it is true (text readers and crawlers see nothing).
+          var slot = document.querySelector(".review-expired");
+          if (!slot) return;
+          var due = slot.getAttribute("data-next-review");
           var now = new Date();
           var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-          if (due && today >= due) box.hidden = false;
+          if (!due || today < due) return;
+          var notice = document.createElement("p");
+          notice.className = "notice";
+          notice.textContent = "이 페이지의 법령·기준 안내는 " + due + "에 다시 점검할 예정이었지만 아직 점검 기록이 갱신되지 않았습니다. 그 사이 세율이나 기준이 바뀌었을 수 있으니 위 참고 자료의 공식 원문을 함께 확인해 주세요.";
+          slot.appendChild(notice);
         })();
       </script>
     )}
