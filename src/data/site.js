@@ -1,7 +1,7 @@
 // Site-wide settings. Edit this file to rename the site or change the contact address.
 export const SITE = {
   name: "모든 계산기",
-  tagline: "생활에 필요한 모든 계산을 쉽고 정확하게",
+  tagline: "생활에서 자주 하는 계산을 쉽고 정확하게",
   updated: "2026-12-15",
   year: 2026,
   contactEmail: "contact@ever-calc.com"
