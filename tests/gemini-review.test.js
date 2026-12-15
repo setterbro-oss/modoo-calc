@@ -82,3 +82,11 @@ test("gemini-review 워크플로: 포크 PR 제외, pull_request_target 미사�
   assert.doesNotMatch(script, /console\.log\([^)]*key\b/i);
   assert.doesNotMatch(script, /\?key=/);
 });
+
+test("gemini-review: 서버 혼잡(503)은 같은 페이지를 한 번만 다시 시도함 (반복 없음)", async () => {
+  const { RETRY_WAIT_MS } = await import("../scripts/gemini-review.mjs");
+  const script = readFileSync(new URL("../scripts/gemini-review.mjs", import.meta.url), "utf8");
+  assert.ok(RETRY_WAIT_MS >= 10000 && RETRY_WAIT_MS <= 60000);
+  assert.equal((script.match(/res = await gemini\(`\$\{model\}:generateContent`/g) ?? []).length, 2);
+  assert.doesNotMatch(script, /while\s*\(/);
+});
