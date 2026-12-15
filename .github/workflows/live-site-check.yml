@@ -1,0 +1,54 @@
+name: Live site check
+
+# Opens the real site in a browser after each deploy (and once a week) and saves
+# phone/desktop screenshots plus a report. Never clicks anything and needs no API keys or tokens.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 1 * * 1" # Mondays 10:23 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Wait for the Cloudflare deploy to finish
+        if: github.event_name == 'push'
+        run: sleep 240
+
+      - name: Install Playwright with Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Check the live site
+        env:
+          SITE_URL: https://ever-calc.com
+        run: node scripts/live-check.mjs reports/live-check
+
+      - name: Save screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-check
+          path: reports/live-check/
+          retention-days: 14
+          if-no-files-found: ignore
