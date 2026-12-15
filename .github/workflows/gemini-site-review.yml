@@ -1,0 +1,50 @@
+name: Gemini site review
+
+# Whole-site proofreading split into one batch per morning (05:07 KST) on 2026-12-16..19.
+# The script itself also checks the date, so the schedule does nothing outside that window.
+# Advisory only: posts to one GitHub issue, never changes files.
+on:
+  schedule:
+    - cron: "7 20 15-18 12 *" # 2026-12-16..19 05:07 KST
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Batch number to run now (1-4)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: gemini-site-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Review one batch with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          START_DATE: "2026-12-16"
+          BATCH: ${{ inputs.batch }}
+        run: node scripts/gemini-site-review.mjs
