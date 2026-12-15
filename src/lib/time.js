@@ -53,6 +53,6 @@ export function workedMinutes(startText, endText, breakMinutes = 0) {
   const end = parseClock(endText);
   const overnight = end < start;
   const span = overnight ? end + 1440 - start : end - start;
-  if (breakMinutes > span) throw new RangeError("휴게시간이 근무 시간보다 길 수 없습니다.");
+  if (breakMinutes > span) throw new RangeError("휴게시간이 출근부터 퇴근까지의 시간보다 길 수 없습니다.");
   return { spanMinutes: span, workedMinutes: span - breakMinutes, overnight };
 }
