@@ -124,7 +124,8 @@ export const RULES = `너는 한국어 웹페이지 교정 검토자다. 아래 
 
 export function buildPrompt(path, text) {
   // Fixed rules first, page text last: identical prefixes help the API's implicit caching.
-  return `${RULES}\n\n페이지 주소: https://ever-calc.com${path}\n페이지 글:\n${text.slice(0, MAX_TEXT_CHARS)}`;
+  const where = path.startsWith("/") ? `페이지 주소: https://ever-calc.com${path}` : `검토 대상: ${path}`;
+  return `${RULES}\n\n${where}\n페이지 글:\n${text.slice(0, MAX_TEXT_CHARS)}`;
 }
 
 export function parseFindings(raw) {
@@ -139,10 +140,10 @@ export function parseFindings(raw) {
 
 const cell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim().slice(0, 300);
 
-export function renderComment({ model, results, skippedNote }) {
+export function renderComment({ model, results, skippedNote, title = "Gemini 문장 검토" }) {
   const lines = [
     COMMENT_MARKER,
-    `### Gemini 문장 검토 (${model ?? "모델 없음"})`,
+    `### ${title} (${model ?? "모델 없음"})`,
     "",
     "Gemini 무료 API의 자동 검토입니다. 인용문이 페이지 글에 실제로 없는 지적은 자동으로 버렸습니다. Claude가 공식 출처와 계산 코드로 다시 확인한 뒤에만 반영합니다.",
     ""
@@ -183,7 +184,56 @@ async function postComment(markdown) {
   return `PR 댓글 ${mine ? "수정" : "작성"}: HTTP ${res.status}`;
 }
 
-function report(markdown) {
+// Reviews a list of { path, text } targets one at a time. Shared by the PR review and the
+// scheduled whole-site review. Returns everything needed for renderComment().
+export async function reviewTargets(targets, key) {
+  const list = await gemini("models?pageSize=200", key);
+  if (list.status !== 200) return { error: `모델 목록 조회 실패(HTTP ${list.status}) ${cell(list.body?.error?.message)}` };
+  const model = pickModel(list.body.models);
+  if (!model) return { error: "쓸 수 있는 Flash 계열 모델을 찾지 못함" };
+
+  const results = [];
+  let skippedNote = "";
+  for (const [index, target] of targets.entries()) {
+    if (target.error) {
+      results.push({ path: target.path, error: target.error, kept: [], dropped: 0 });
+      continue;
+    }
+    if (index > 0) await sleep(7000);
+    const res = await gemini(`${model}:generateContent`, key, {
+      method: "POST",
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: buildPrompt(target.path, target.text) }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" }
+      })
+    });
+    if (res.status === 429 || res.status >= 500) {
+      skippedNote = `무료 한도 또는 서버 문제(HTTP ${res.status})로 ${targets.slice(index).map((t) => t.path).join(", ")} 검토를 건너뜀.`;
+      break;
+    }
+    if (res.status !== 200) {
+      results.push({ path: target.path, error: `HTTP ${res.status} ${res.body?.error?.message ?? ""}`, kept: [], dropped: 0 });
+      continue;
+    }
+    const raw = (res.body?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
+    const findings = parseFindings(raw);
+    if (!findings) {
+      results.push({ path: target.path, error: "응답을 해석하지 못함", kept: [], dropped: 0 });
+      continue;
+    }
+    const { kept, dropped } = verifyFindings(findings, target.text);
+    results.push({ path: target.path, kept, dropped: dropped.length });
+  }
+  return { model: model.replace("models/", ""), results, skippedNote };
+}
+
+export function pageTarget(dist, path) {
+  const file = join(dist, path, "index.html");
+  if (!existsSync(file)) return { path, error: "빌드 결과에 페이지가 없음" };
+  return { path, text: htmlToText(readFileSync(file, "utf8")) };
+}
+
+export function report(markdown) {
   console.log(markdown);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
 }
@@ -199,47 +249,9 @@ async function main() {
   }
   if (pages.length === 0) return report("Gemini 검토: 바뀐 페이지 글이 없어 건너뜀");
   if (!key) return report("Gemini 검토: GEMINI_API_KEY 비밀값이 없어 건너뜀");
-
-  const list = await gemini("models?pageSize=200", key);
-  if (list.status !== 200) return report(`Gemini 검토: 모델 목록 조회 실패(HTTP ${list.status}) ${cell(list.body?.error?.message)}`);
-  const model = pickModel(list.body.models);
-  if (!model) return report("Gemini 검토: 쓸 수 있는 Flash 계열 모델을 찾지 못해 건너뜀");
-
-  const results = [];
-  let skippedNote = "";
-  for (const [index, path] of pages.entries()) {
-    const file = join(dist, path, "index.html");
-    if (!existsSync(file)) {
-      results.push({ path, error: "빌드 결과에 페이지가 없음", kept: [], dropped: 0 });
-      continue;
-    }
-    if (index > 0) await sleep(7000);
-    const text = htmlToText(readFileSync(file, "utf8"));
-    const res = await gemini(`${model}:generateContent`, key, {
-      method: "POST",
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: buildPrompt(path, text) }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" }
-      })
-    });
-    if (res.status === 429 || res.status >= 500) {
-      skippedNote = `무료 한도 또는 서버 문제(HTTP ${res.status})로 ${pages.slice(index).join(", ")} 검토를 건너뜀. 다음 실행에서 다시 시도됩니다.`;
-      break;
-    }
-    if (res.status !== 200) {
-      results.push({ path, error: `HTTP ${res.status} ${res.body?.error?.message ?? ""}`, kept: [], dropped: 0 });
-      continue;
-    }
-    const raw = (res.body?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
-    const findings = parseFindings(raw);
-    if (!findings) {
-      results.push({ path, error: "응답을 해석하지 못함", kept: [], dropped: 0 });
-      continue;
-    }
-    const { kept, dropped } = verifyFindings(findings, text);
-    results.push({ path, kept, dropped: dropped.length });
-  }
-  const markdown = renderComment({ model: model.replace("models/", ""), results, skippedNote });
+  const outcome = await reviewTargets(pages.map((path) => pageTarget(dist, path)), key);
+  if (outcome.error) return report(`Gemini 검토: ${outcome.error}`);
+  const markdown = renderComment(outcome);
   report(markdown);
   console.log(await postComment(markdown));
 }
