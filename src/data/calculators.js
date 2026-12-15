@@ -138,7 +138,7 @@ export const calculators = [
     title: "온라인 계산기 (사칙연산)",
     seoTitle: "계산기 - 사칙연산·괄호·거듭제곱 온라인 계산기",
     category: "tools",
-    description: "덧셈, 뺄셈, 곱셈, 나눗셈, 괄호, 거듭제곱을 한 줄 식으로 계산하는 온라인 계산기입니다. 0.1+0.2 같은 소수 계산도 정확히 처리합니다.",
+    description: "덧셈, 뺄셈, 곱셈, 나눗셈, 괄호, 거듭제곱을 한 줄 식으로 계산하는 온라인 계산기입니다. 0.1+0.2 같은 흔한 소수 오차도 바로잡아 보여줍니다.",
     short: "식을 입력해 사칙연산·괄호·거듭제곱 계산",
     related: ["percent", "average", "unit-converter", "time"]
   },
