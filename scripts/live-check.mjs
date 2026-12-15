@@ -27,6 +27,31 @@ export function pagePaths() {
   return ["/", ...calculators.map((c) => calculatorPath(c.slug)), ...STATIC_PAGES.map((p) => p.path)];
 }
 
+export const TEXT_BEGIN = "=====PAGE-TEXT-BEGIN";
+export const TEXT_END = "=====PAGE-TEXT-END=====";
+
+export function textFileName(path) {
+  return `${path === "/" ? "home" : path.replace(/^\/|\/$/g, "").replace(/\//g, "_")}.txt`;
+}
+
+// Splits a job log back into { path: text } using the markers above (GitHub prefixes each log line with a timestamp).
+export function parsePageTexts(log) {
+  const lines = log.split("\n").map((line) => line.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z ?/, ""));
+  const pages = {};
+  let current = null;
+  for (const line of lines) {
+    if (line.startsWith(TEXT_BEGIN)) {
+      current = line.slice(TEXT_BEGIN.length).trim();
+      pages[current] = [];
+    } else if (line.startsWith(TEXT_END)) {
+      current = null;
+    } else if (current) {
+      pages[current].push(line);
+    }
+  }
+  return Object.fromEntries(Object.entries(pages).map(([path, body]) => [path, body.join("\n").trim()]));
+}
+
 export function fileName(path, device) {
   const name = path === "/" ? "home" : path.replace(/^\/|\/$/g, "").replace(/\//g, "_");
   return `${name}-${device}.png`;
@@ -65,6 +90,12 @@ async function measure(context, url) {
     overflowPx: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
     title: document.title
   }));
+  // Visible text of the main content for outside proofreading. FAQ answers sit in closed <details>,
+  // so they are opened first (after the layout metrics above, so CLS/overflow are not affected).
+  metrics.text = await page.evaluate(() => {
+    for (const item of document.querySelectorAll("details")) item.open = true;
+    return (document.querySelector("main") ?? document.body).innerText;
+  });
   return { page, status: response ? response.status() : 0, errors, hosts: [...hosts], ...metrics };
 }
 
@@ -72,7 +103,7 @@ async function main() {
   const base = (process.env.SITE_URL ?? "https://ever-calc.com").replace(/\/$/, "");
   const siteHost = new URL(base).hostname;
   const outDir = process.argv[2] ?? "reports/live-check";
-  await mkdir(outDir, { recursive: true });
+  await mkdir(join(outDir, "text"), { recursive: true });
   const { chromium } = await import("playwright");
   const browser = await chromium.launch();
   const report = { base, checkedAt: new Date().toISOString(), pages: [], site: [] };
@@ -93,6 +124,12 @@ async function main() {
         const file = fileName(path, device);
         await result.page.screenshot({ path: join(outDir, file), fullPage: true });
         await result.page.close();
+        if (device === "desktop") {
+          const textFile = textFileName(path);
+          await writeFile(join(outDir, "text", textFile), `${base}${path}\n\n${result.text}\n`);
+          // Also printed to the job log between markers, so the text can be read without downloading artifacts.
+          console.log(`${TEXT_BEGIN} ${path}\n${result.text}\n${TEXT_END}`);
+        }
         entry = { path, device, file, status: result.status, cls: Number(result.cls.toFixed(4)), overflowPx: result.overflowPx, errors: result.errors, hosts: result.hosts, title: result.title };
         entry.problems = problemsFor(entry, siteHost);
       } catch (error) {

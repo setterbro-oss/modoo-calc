@@ -41,3 +41,22 @@ test("live-check 워크플로: 읽기 권한만, 동시 실행 제한, 시간 �
   assert.match(yml, /playwright@\d+\.\d+\.\d+/);
   assert.doesNotMatch(yml, /secrets\./);
 });
+
+test("live-check: 로그에서 페이지별 글을 다시 나눠 읽음 (타임스탬프 제거)", async () => {
+  const { parsePageTexts, textFileName, TEXT_BEGIN, TEXT_END } = await import("../scripts/live-check.mjs");
+  const log = [
+    "2026-12-15T01:00:00.0000000Z setup",
+    `2026-12-15T01:00:01.1234567Z ${TEXT_BEGIN} /calculators/bmi/`,
+    "2026-12-15T01:00:01.1234568Z BMI(체질량지수) 계산기",
+    "2026-12-15T01:00:01.1234569Z 키와 몸무게를 입력하면",
+    `2026-12-15T01:00:01.1234570Z ${TEXT_END}`,
+    `2026-12-15T01:00:02.0000000Z ${TEXT_BEGIN} /`,
+    "2026-12-15T01:00:02.0000001Z 모든 계산기",
+    `2026-12-15T01:00:02.0000002Z ${TEXT_END}`
+  ].join("\n");
+  const pages = parsePageTexts(log);
+  assert.deepEqual(Object.keys(pages), ["/calculators/bmi/", "/"]);
+  assert.equal(pages["/calculators/bmi/"], "BMI(체질량지수) 계산기\n키와 몸무게를 입력하면");
+  assert.equal(textFileName("/"), "home.txt");
+  assert.equal(textFileName("/calculators/bmi/"), "calculators_bmi.txt");
+});
