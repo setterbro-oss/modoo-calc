@@ -75,7 +75,7 @@ const faq = [
   { q: "재수강한 과목은 어떻게 입력하나요?", a: "학교 규정에 따라 재수강 전 성적을 빼거나 대체합니다. 이 계산기에는 대체된 최종 성적만 입력하세요." },
   { q: "학점을 소수로 입력해도 되나요?", a: "소수점 첫째 자리까지(예: 0.5, 1.5) 입력할 수 있습니다." },
   { q: "100점 만점으로 환산할 수 있나요?", a: "이 계산기는 환산 점수를 제공하지 않습니다. 환산 방식은 학교와 지원 기관마다 다르니 해당 기관의 환산 기준을 확인하세요." },
-  { q: "학기별 평점을 합쳐 전체 평점평균을 구할 수 있나요?", a: "모든 학기의 과목을 한 번에 입력하면 전체 평점평균이 계산됩니다. 학기별 평점의 평균을 그냥 평균 내면 학점이 다른 학기가 같은 비중이 되어 틀립니다." },
+  { q: "학기별 평점을 합쳐 전체 평점평균을 구할 수 있나요?", a: "전체 과목이 60개 이하라면 모든 학기의 과목을 한 번에 입력해 전체 평점평균을 구할 수 있습니다. 60개가 넘으면 위 누적 평점 계산 예시처럼 학기별 평점과 학점으로 합치세요. 학기별 평점의 평균을 그냥 평균 내면 학점이 다른 학기가 같은 비중이 되어 틀립니다." },
   { q: "평점은 몇째 자리에서 반올림하나요?", a: "소수점 셋째 자리에서 반올림해 둘째 자리까지 표시합니다. 학교에 따라 소수점 처리 방식이 다를 수 있어 학교의 공식 성적표 값과 0.01 정도 차이가 날 수 있습니다." }
 ];
 
@@ -179,6 +179,8 @@ const initialRows = [1, 2, 3];
 
     // The first three rows are rendered in the HTML so the page does not shift when scripts run.
     [...rowsBox.children].forEach(wireRow);
+    // If the browser restored a different scale (e.g. 4.3 after going back), refresh the grade lists to match it.
+    rowsBox.querySelectorAll(".course-grade").forEach((select) => fillGrades(select, select.value));
     document.querySelector("#gpa-add").addEventListener("click", addRow);
     scaleSelect.addEventListener("change", () => {
       rowsBox.querySelectorAll(".course-grade").forEach((select) => fillGrades(select, select.value));
