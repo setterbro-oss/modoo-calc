@@ -144,7 +144,7 @@ export const calculators = [
   },
   {
     slug: "unit-converter",
-    title: "단위 변환기 (길이·무게·온도·부피)",
+    title: "단위 변환기 (길이·무게·온도·부피·넓이·속도)",
     seoTitle: "단위 변환기 - 길이·무게·온도·부피·넓이·속도 변환",
     category: "tools",
     description: "cm와 인치, kg과 파운드, 섭씨와 화씨, 리터와 갤런, 평과 ㎡ 등 길이·무게·온도·부피·넓이·속도 단위를 정확한 환산 비율로 변환합니다.",
