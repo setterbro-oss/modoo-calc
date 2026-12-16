@@ -17,6 +17,7 @@ export const MAX_FINDINGS_PER_PAGE = 8;
 export const MAX_TEXT_CHARS = 9000;
 export const COMMENT_MARKER = "<!-- gemini-review -->";
 export const SELF_TEST_PAGE = "/calculators/percent/";
+export const RETRY_WAIT_MS = 30000;
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const STATIC_PAGES = ["about", "privacy", "terms", "contact"];
 
@@ -200,13 +201,19 @@ export async function reviewTargets(targets, key) {
       continue;
     }
     if (index > 0) await sleep(7000);
-    const res = await gemini(`${model}:generateContent`, key, {
+    const request = {
       method: "POST",
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: buildPrompt(target.path, target.text) }] }],
         generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" }
       })
-    });
+    };
+    let res = await gemini(`${model}:generateContent`, key, request);
+    // A busy model (503) often clears within seconds: wait and try the same page once more, never more.
+    if (res.status === 503) {
+      await sleep(RETRY_WAIT_MS);
+      res = await gemini(`${model}:generateContent`, key, request);
+    }
     if (res.status === 429 || res.status >= 500) {
       skippedNote = `무료 한도 또는 서버 문제(HTTP ${res.status})로 ${targets.slice(index).map((t) => t.path).join(", ")} 검토를 건너뜀.`;
       break;
