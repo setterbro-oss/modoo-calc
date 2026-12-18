@@ -15,11 +15,12 @@ function files(dir) {
   });
 }
 
-const SOURCES = [...files(join(root, "src/pages")), ...files(join(root, "src/layouts")), join(root, "src/data/calculators.js"), join(root, "src/data/site.js"), join(root, "src/lib/time.js")];
+const SOURCES = [...files(join(root, "src/pages")), ...files(join(root, "src/layouts")), join(root, "src/data/calculators.js"), join(root, "src/data/site.js"), ...files(join(root, "src/lib"))];
 
 export const RULES = [
   { wrong: /근사값/, right: "근삿값", why: "사이시옷 규정(한글 맞춤법 제30항)" },
   { wrong: /퍼센트 포인트/, right: "퍼센트포인트", why: "한 단어로 붙여 씀, 페이지 표기 통일" },
+  { wrong: /보다 같거나/, right: "과(와) 같거나", why: "'보다'는 '같다'와 어울리지 않음" },
   { wrong: /글자수/, right: "글자 수", why: "띄어 씀, 계산기 제목과 통일" },
   { wrong: /일주일치/, right: "일주일 치", why: "의존 명사 '치'는 띄어 씀" },
   { wrong: /아무 것/, right: "아무것", why: "한 단어" },
