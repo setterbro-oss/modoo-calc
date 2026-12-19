@@ -151,7 +151,7 @@ export function anniversaryDate(start, n, { startIsDayOne = true } = {}) {
  */
 export function calculateAge(birth, reference) {
   if (compareDates(reference, birth) < 0) {
-    throw new RangeError("기준일은 생년월일보다 같거나 뒤여야 합니다.");
+    throw new RangeError("기준일은 생년월일과 같거나 그 이후여야 합니다.");
   }
   const birthdayIn = (year) =>
     birth.month === 2 && birth.day === 29 && !isLeapYear(year)
